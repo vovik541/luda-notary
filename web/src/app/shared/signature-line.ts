@@ -120,6 +120,17 @@ function drawSignature(svg: SVGSVGElement, words: () => string[]) {
     mark(endY - vh * 0.25);
     guide.setAttribute('d', d);
     L = guide.getTotalLength();
+    // Between two marks the tip moves along curves and words, so re-apply the 40–100% clamp every ~120px of path.
+    const dense: typeof marks = [marks[0]];
+    for (let i = 1; i < marks.length; i++) {
+      const a = marks[i - 1], b = marks[i], n = Math.max(1, Math.ceil((b.len - a.len) / 120));
+      for (let j = 1; j <= n; j++) {
+        const len = a.len + ((b.len - a.len) * j) / n, tipY = guide.getPointAtLength(len).y;
+        const k = Math.min(tipY + vh * 0.28, Math.max(tipY - vh * 0.28, a.k + ((b.k - a.k) * j) / n));
+        dense.push({ len, k: Math.max(k, dense[dense.length - 1].k + 1) });
+      }
+    }
+    marks = dense;
     // Chrome restarts dashing at every subpath (each pen lift), so each subpath is its own path with its own offset.
     ink.replaceChildren(); parts = []; let at = 0;
     for (const sub of d.split(/(?=M)/)) {

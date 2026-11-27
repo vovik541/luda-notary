@@ -17,10 +17,9 @@ import { RequestForm } from '../shared/request-form';
         <p class="lede">{{ t().notaryPage.lede }}</p>
       </div></section>
       <section class="branches" aria-labelledby="svc-h"><div class="wrap split">
-        <h2 id="svc-h">{{ t().branches.notary.h3 }}</h2>
+        <h2 id="svc-h">{{ t().notary.h3 }}</h2>
         <div lpReveal>
-          <ul class="svc">@for (s of t().branches.notary.items; track s.t) { <li><strong>{{ s.t }}</strong><span>{{ s.d }}</span></li> }</ul>
-          <p class="pending">{{ t().branches.notary.pending }}</p>
+          <ul class="svc">@for (s of t().notary.items; track s.t) { <li><strong>{{ s.t }}</strong><span>{{ s.d }}</span></li> }</ul>
         </div>
       </div></section>
       <section class="page-sec" aria-labelledby="how-h"><div class="wrap split">
@@ -30,6 +29,7 @@ import { RequestForm } from '../shared/request-form';
       <section class="fees" id="fees" aria-labelledby="f-h"><div class="wrap fees-grid">
         <h2 id="f-h">{{ t().fees.h2 }}</h2>
         <dl class="fee-list" lpReveal>@for (r of t().fees.notary; track r.dt) { <div><dt>{{ r.dt }}</dt><dd>{{ r.dd }}</dd></div> }</dl>
+        <p class="small">{{ t().fees.example }} {{ t().fees.confirm }}</p>
       </div></section>
       <section class="faq" aria-labelledby="nfq-h"><div class="wrap">
         <h2 id="nfq-h">{{ t().notaryPage.faqH2 }}</h2>

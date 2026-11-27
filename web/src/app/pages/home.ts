@@ -9,7 +9,10 @@ import { FaqChat } from '../shared/faq-chat';
 import { RequestForm } from '../shared/request-form';
 import { AreaMap } from '../shared/area-map';
 
-/** Home: the approved A3 page, section by section. Heavy islands hydrate only when they reach the viewport. */
+/**
+ * Home: the approved A3 page, section by section, as the entry to the multi-page site: every service card links to
+ * its own page. Heavy islands hydrate only when they reach the viewport.
+ */
 @Component({
   selector: 'lp-home',
   imports: [Enter, Reveal, SignatureLine, ReviewsCarousel, FaqChat, RequestForm, AreaMap],
@@ -21,7 +24,8 @@ import { AreaMap } from '../shared/area-map';
           <div class="hero-text">
             <h1><span lpEnter [order]="0">{{ t().hero.h1[0] }}</span> <span lpEnter [order]="1">{{ t().hero.h1[1] }}</span></h1>
             <p class="lede" lpEnter [order]="2">{{ t().hero.lede }}</p>
-            <div class="actions"><a class="btn btn-primary" [href]="'tel:' + site.tel">{{ t().common.call }} {{ site.phone }}</a><a class="link" href="#request">{{ t().hero.request }}</a></div>
+            <div class="actions"><a class="btn btn-primary" href="#request">{{ t().cta.notary }}</a>@if (lda) { <a class="link" [href]="i18n.href('/document-assistance/') + '#inquiry'">{{ t().cta.lda }}</a> } @else { <a class="link" [href]="'tel:' + site.tel">{{ t().common.call }} {{ site.phone }}</a> }</div>
+            <p class="small hero-note">{{ t().hero.note }}</p>
             <ul class="facts">@for (f of t().hero.facts; track f.t) { <li><strong>{{ f.t }}</strong>{{ f.d }}</li> }</ul>
           </div>
           <figure class="hero-fig">
@@ -35,21 +39,15 @@ import { AreaMap } from '../shared/area-map';
       </section>
 
       <section class="branches" id="services" aria-labelledby="sv-h"><div class="wrap">
-        <h2 data-sig-stop id="sv-h">{{ lda ? t().branches.h2 : t().branches.h2NotaryOnly }}</h2>
-        <div class="br-grid" [class.one]="!lda">
-          <article class="br br-notary" lpReveal>
-            <p class="br-tag">{{ t().branches.notary.tag }}</p>
-            <h3>{{ t().branches.notary.h3 }}</h3>
-            <ul class="svc">@for (s of t().branches.notary.items; track s.t) { <li><strong>{{ s.t }}</strong><span>{{ s.d }}</span></li> }</ul>
-            <p class="pending">{{ t().branches.notary.pending }}</p>
-            <p class="br-foot"><strong>{{ t().branches.notary.fee }}</strong> {{ t().branches.notary.feeRest }} · <a [href]="i18n.href('/notary/')">{{ t().branches.notary.more }}</a></p>
-          </article>
-          @if (lda) {
-            <article class="br br-lda" lpReveal>
-              <p class="br-tag">{{ t().branches.lda.tag }} @if (draft) { <span class="draft">{{ t().common.draft }}</span> }</p>
-              <h3>{{ t().branches.lda.h3 }}</h3>
-              <ul class="svc">@for (s of t().branches.lda.items; track s.t) { <li><strong>{{ s.t }}</strong><span>{{ s.d }}</span></li> }</ul>
-              <p class="br-foot">{{ t().branches.lda.foot }} · <a [href]="i18n.href('/document-assistance/')">{{ t().branches.lda.more }}</a></p>
+        <h2 data-sig-stop id="sv-h">{{ t().services.h2 }}</h2>
+        <div class="svc-cards">
+          @for (c of cards; track c.key) {
+            <article class="svc-card" lpReveal>
+              <p class="br-tag">{{ c.copy.tag }} @if (c.key === 'lda' && draft) { <span class="draft">{{ t().common.draft }}</span> }</p>
+              <h3>{{ c.copy.t }}</h3>
+              <p>{{ c.copy.d }}</p>
+              <p class="svc-price">{{ c.copy.price }}</p>
+              <p class="svc-links"><a class="link" [href]="c.cta">{{ c.ctaLabel }}</a><a [href]="c.page">{{ t().common.learnMore }}</a></p>
             </article>
           }
         </div>
@@ -57,17 +55,22 @@ import { AreaMap } from '../shared/area-map';
 
       <section class="ways" aria-labelledby="w-h"><div class="wrap ways-grid">
         <h2 data-sig-stop id="w-h">{{ t().ways.h2 }}</h2>
-        @for (w of t().ways.items; track w.t; let last = $last) {
-          <div class="way" lpReveal><h3>{{ w.t }}</h3><p>{{ w.d }}@if (last && lda) { {{ ' ' + t().ways.ldaNote }} }</p></div>
-        }
+        <div class="way" lpReveal><h3>{{ t().ways.mobile.t }}</h3><p>{{ waysMobile }}</p></div>
+        @if (lda) { <div class="way" lpReveal><h3>{{ t().ways.office.t }}</h3><p>{{ waysOffice }}</p></div> }
       </div></section>
 
       <section class="trust" aria-labelledby="t-h"><div class="wrap trust-grid">
         <img class="trust-pic" src="/img/liudmyla-cutout-head.webp" width="480" height="584" [alt]="t().trust.alt" loading="lazy">
         <div>
           <h2 data-sig-stop id="t-h">{{ t().trust.h2 }}</h2>
-          <dl class="ledger" lpReveal>@for (r of t().trust.rows; track r.dt) { <div><dt>{{ r.dt }}</dt><dd>{{ r.dd }}</dd></div> }</dl>
-          @if (lda) { <p class="small">{{ t().trust.note }}</p> }
+          <p class="trust-name" translate="no">{{ t().trust.name }}</p>
+          <h3 class="ledger-h">{{ t().trust.notaryH }}</h3>
+          <dl class="ledger" lpReveal>@for (r of t().trust.notaryRows; track r.dt) { <div><dt>{{ r.dt }}</dt><dd>{{ r.dd }}</dd></div> }</dl>
+          @if (lda) {
+            <h3 class="ledger-h">{{ t().trust.ldaH }} @if (draft) { <span class="draft">{{ t().common.draft }}</span> }</h3>
+            <dl class="ledger" lpReveal>@for (r of t().trust.ldaRows; track r.dt) { <div><dt>{{ r.dt }}</dt><dd>{{ r.dd }}</dd></div> }</dl>
+            <p class="small">{{ t().trust.ldaAddress }}</p>
+          }
         </div>
       </div></section>
 
@@ -75,7 +78,7 @@ import { AreaMap } from '../shared/area-map';
         <div>
           <h2 data-sig-stop id="a-h">{{ t().area.h2 }}</h2>
           <div class="county"><h3>{{ t().area.sacramento }}</h3><p>@for (c of sac; track c.slug; let last = $last) { <span [class.base]="c.base" translate="no">{{ c.name }}</span>@if (!last) { <span class="sep" aria-hidden="true"> · </span> } }</p></div>
-          <div class="county"><h3>{{ t().area.placer }}</h3><p>@for (c of placer; track c.slug; let last = $last) { <span translate="no">{{ c.name }}{{ c.pending ? '*' : '' }}</span>@if (!last) { <span class="sep" aria-hidden="true"> · </span> } }</p></div>
+          <div class="county"><h3>{{ t().area.placer }}</h3><p>@for (c of placer; track c.slug; let last = $last) { <span [class.base]="c.base" translate="no">{{ c.name }}</span>@if (!last) { <span class="sep" aria-hidden="true"> · </span> } }</p></div>
           <p class="small">{{ t().area.note }} <a [href]="i18n.href('/service-area/')">{{ t().area.more }}</a></p>
         </div>
         <lp-area-map />
@@ -86,14 +89,16 @@ import { AreaMap } from '../shared/area-map';
         <dl class="fee-list" lpReveal>
           @for (r of t().fees.notary.slice(0, 3); track r.dt) { <div><dt>{{ r.dt }}</dt><dd>{{ r.dd }}</dd></div> }
           @if (lda) { <div><dt>{{ t().fees.lda.dt }} @if (draft) { <span class="draft">{{ t().common.draft }}</span> }</dt><dd>{{ t().fees.lda.dd }}</dd></div> }
+          <div><dt>{{ t().fees.quotes.dt }}</dt><dd>{{ t().fees.quotes.dd }}</dd></div>
           @for (r of t().fees.notary.slice(3); track r.dt) { <div><dt>{{ r.dt }}</dt><dd>{{ r.dd }}</dd></div> }
         </dl>
+        <p class="small fee-example">{{ t().fees.example }} {{ t().fees.confirm }}</p>
       </div></section>
 
       <section class="about" id="about" aria-labelledby="ab-h"><div class="wrap about-grid">
         <h2 data-sig-stop id="ab-h">{{ t().about.h2 }}</h2>
         <p class="about-lead" lpReveal>{{ t().about.lead }}</p>
-        <p lpReveal>{{ t().about.body }}</p>
+        <p lpReveal>{{ t().about.body }} <a class="link" [href]="i18n.href('/about/')">{{ t().about.more }}</a></p>
       </div></section>
 
       @defer (on viewport; hydrate on viewport) { <lp-reviews-carousel /> } @placeholder { <div style="min-height: 520px"></div> }
@@ -119,9 +124,17 @@ export class Home {
   protected readonly site = SITE;
   protected readonly lda = LDA_PUBLISHED;
   protected readonly draft = SITE_ENV !== 'production';
+  protected readonly cards = [
+    { key: 'notary', copy: this.t().services.items.notary, page: this.i18n.href('/notary/'), cta: '#request', ctaLabel: this.t().cta.notary },
+    ...(this.lda ? [{ key: 'lda', copy: this.t().services.items.lda, page: this.i18n.href('/document-assistance/'), cta: this.i18n.href('/document-assistance/') + '#inquiry', ctaLabel: this.t().cta.lda }] : []),
+    { key: 'apostille', copy: this.t().services.items.apostille, page: this.i18n.href('/apostille/'), cta: this.i18n.href('/apostille/') + '#inquiry', ctaLabel: this.t().cta.apostille },
+    { key: 'translation', copy: this.t().services.items.translation, page: this.i18n.href('/certified-translation/'), cta: this.i18n.href('/certified-translation/') + '#inquiry', ctaLabel: this.t().cta.translation },
+  ];
+  protected readonly waysMobile = this.i18n.fmt(this.t().ways.mobile.d, { flat: SITE.travel.flat, miles: SITE.travel.flatMiles, base: SITE.travel.base, perMile: SITE.travel.perMile });
+  protected readonly waysOffice = this.i18n.fmt(this.t().ways.office.d, { address: `${SITE.office.street}, ${SITE.office.city}, ${SITE.office.region} ${SITE.office.zip}` });
   protected readonly sac = CITIES.filter((c) => c.county === 'sacramento');
   protected readonly placer = CITIES.filter((c) => c.county === 'placer');
-  protected readonly faq = [...this.t().faq.items.slice(0, 4), ...(this.lda ? [this.t().faq.ldaItem] : []), ...this.t().faq.items.slice(4)];
+  protected readonly faq = [...this.t().faq.items.slice(0, 4), ...(this.lda ? [this.t().faq.ldaItem] : []), this.t().faq.moreItem, ...this.t().faq.items.slice(4)];
 
   constructor() {
     const m = this.t().meta.home;

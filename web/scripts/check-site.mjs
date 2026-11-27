@@ -121,7 +121,7 @@ const SIG_CHECK = `(async () => {
   const svg = document.querySelector('.sigline'); if (!svg) return { missing: true };
   const guide = svg.querySelector('path'); const L = guide.getTotalLength(); const main = svg.closest('main'); const mr = main.getBoundingClientRect();
   const sel = 'h1,h2,h3,p,li,dt,dd,label,input,select,textarea,button,a,img,blockquote,figcaption,.bubble';
-  const boxes = [...main.querySelectorAll(sel)].filter((e) => !e.closest('.sigline') && e.offsetParent).map((e) => { const r = e.getBoundingClientRect(); return { l: r.left - mr.left, t: r.top - mr.top, r: r.right - mr.left, b: r.bottom - mr.top, tag: e.tagName + '.' + e.className, text: e.textContent.trim().slice(0, 30) }; });
+  const boxes = [...main.querySelectorAll(sel)].filter((e) => !e.closest('.sigline') && e.offsetParent && !e.closest('details:not([open]) > :not(summary)')).map((e) => { const r = e.getBoundingClientRect(); return { l: r.left - mr.left, t: r.top - mr.top, r: r.right - mr.left, b: r.bottom - mr.top, tag: e.tagName + '.' + e.className, text: e.textContent.trim().slice(0, 30) }; });
   // Written words are expected to sit in empty bands; sample only the connecting strokes and margins (the guide path).
   const hits = [];
   for (let i = 0; i <= 600; i++) { const p = guide.getPointAtLength((L * i) / 600); const b = boxes.find((x) => p.x > x.l + 2 && p.x < x.r - 2 && p.y > x.t + 2 && p.y < x.b - 2); if (b) hits.push((b.tag + ':' + (b.text||'')).slice(0,60) + '@' + Math.round(p.y)); }
@@ -129,13 +129,14 @@ const SIG_CHECK = `(async () => {
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const seq = []; let tipOk = true; const tips = [];
   for (let y = 0; y <= document.body.scrollHeight - innerHeight; y += Math.round(innerHeight / 2)) {
-    scrollTo(0, y); await sleep(140);
+    scrollTo({ top: y, behavior: 'instant' }); await sleep(140);
     const d = drawn(); seq.push(+d.toFixed(3));
     const nib = svg.querySelector('circle'); const r = nib.getBoundingClientRect();
     if (!reduce && d > 0.02 && d < 0.98 && (r.top < innerHeight * 0.4 || r.top > innerHeight * 1.0)) { tipOk = false; tips.push(Math.round(r.top / innerHeight * 100) + '%@' + y); }
   }
-  // Islands near the footer hydrate on viewport and can grow the page, so scroll to the end until the height settles.
-  for (let i = 0, h = -1; i < 6 && h !== document.documentElement.scrollHeight; i++) { h = document.documentElement.scrollHeight; scrollTo(0, h); await sleep(250); }
+  // Instant scrolls: the page uses scroll-behavior: smooth. Islands near the footer hydrate on viewport and can grow
+  // the page, so scroll to the end until the height settles.
+  for (let i = 0, h = -1; i < 6 && h !== document.documentElement.scrollHeight; i++) { h = document.documentElement.scrollHeight; scrollTo({ top: h, behavior: 'instant' }); await sleep(250); }
   seq.push(+drawn().toFixed(3));
   const monotonic = seq.every((v, i) => !i || v >= seq[i - 1] - 0.001);
   return { tips: tips.slice(0, 6), hits: [...new Set(hits)].slice(0, 4), hitCount: hits.length, first: seq[0], last: seq[seq.length - 1], monotonic, tipOk, reduce };
@@ -163,7 +164,7 @@ if (still.first < 0.99) bad(`reduced motion: line should be complete from the st
 ok('reduced motion: signature line complete and static');
 
 await motion('no-preference');
-for (const [path, name] of [['/', 'home'], ['/uk/', 'home-uk'], ['/notary/', 'notary'], ['/reviews/', 'reviews'], ['/uk/reviews/', 'reviews-uk'], ['/service-area/', 'area'], ['/document-assistance/', 'lda'], ['/mobile-notary/citrus-heights/', 'city'], ['/ru/not-a-page/', '404-ru']]) {
+for (const [path, name] of [['/', 'home'], ['/uk/', 'home-uk'], ['/notary/', 'notary'], ['/reviews/', 'reviews'], ['/uk/reviews/', 'reviews-uk'], ['/service-area/', 'area'], ['/document-assistance/', 'lda'], ['/mobile-notary/loomis/', 'city'], ['/about/', 'about'], ['/apostille/', 'apostille'], ['/uk/certified-translation/', 'translation-uk'], ['/contact/', 'contact'], ['/ru/not-a-page/', '404-ru']]) {
   await open(path, 1440); await shot(`${name}-1440-full.jpg`, true);
   await open(path, 390, 844); await shot(`${name}-390-full.jpg`, true);
   const overflow = await evalJS('document.documentElement.scrollWidth - innerWidth');

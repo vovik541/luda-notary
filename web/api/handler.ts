@@ -166,15 +166,24 @@ const CITY_NAMES: Record<string, string> = {
 const LANG_NAMES: Record<string, string> = { en: 'English', uk: 'Ukrainian', ru: 'Russian' };
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
 
+const INQUIRY_LABELS: Record<string, [tag: string, service: string, fallback: string]> = {
+  lda: ['[LDA]', 'Document assistance (LDA)', 'Document assistance inquiry'],
+  apostille: ['[Apostille]', 'Apostille assistance', 'Apostille quote request'],
+  translation: ['[Translation]', 'Certified translation assistance', 'Translation quote request'],
+};
+
 export function buildEmail(v: RequestInput, unverified: boolean) {
-  const tag = v.service === 'lda' ? '[LDA]' : '[Notary]';
-  const city = v.where === 'office' ? 'Citrus Heights (office)' : CITY_NAMES[v.city ?? ''] ?? '—';
-  const subject = v.service === 'lda'
-    ? `${tag} ${v.docType || 'Document assistance inquiry'} · ${v.name}${unverified ? ' · unverified' : ''}`
-    : `${tag} ${city} · ${v.date} ${v.time} · ${v.signers} signer${v.signers === 1 ? '' : 's'}${unverified ? ' · unverified' : ''}`;
-  const rows: [string, string][] = v.service === 'lda'
-    ? [['Service', 'Document assistance (LDA)'], ['Document / form', v.docType || '—'], ['Needs help with', v.description || '—'], ['Preferred contact', v.contactPref ?? '—']]
-    : [['Service', 'Notary'], ['Where', v.where === 'office' ? 'Client visits her in Citrus Heights' : `Mobile: ${city}`], ['Signers', String(v.signers)], ['Document', v.document || '—'], ['Preferred date', `${v.date}, ${v.time}`]];
+  const flag = unverified ? ' · unverified' : '';
+  const city = CITY_NAMES[v.city ?? ''] ?? '—';
+  let subject: string, rows: [string, string][];
+  if (v.service === 'notary') {
+    subject = `[Notary] ${city}${v.zip ? ` ${v.zip}` : ''} · ${v.date} ${v.time} · ${v.signers} signer${v.signers === 1 ? '' : 's'}${flag}`;
+    rows = [['Service', 'Mobile notary'], ['City', city], ['ZIP (travel quote)', v.zip || '—'], ['Signers', String(v.signers)], ['Document', v.document || '—'], ['Preferred date', `${v.date}, ${v.time}`]];
+  } else {
+    const [tag, service, fallback] = INQUIRY_LABELS[v.service];
+    subject = `${tag} ${v.docType || fallback} · ${v.name}${flag}`;
+    rows = [['Service', service], ['Document', v.docType || '—'], ['Needs help with', v.description || '—'], ['Preferred contact', v.contactPref ?? '—']];
+  }
   rows.push(['Name', v.name], ['Phone', v.phone], ['Email', v.email || '—'], ['Language', LANG_NAMES[v.lang ?? 'en']], ['Page language', LANG_NAMES[v.locale]], ['Notes', v.notes || '—']);
   const tel = v.phone.replace(/[^\d+]/g, '');
   const text = `${rows.map(([k, val]) => `${k}: ${val}`).join('\n')}\n\nCall: tel:${tel}\nText: sms:${tel}\n${unverified ? '\nSent without JavaScript: anti-spam checks were limited.\n' : ''}`;

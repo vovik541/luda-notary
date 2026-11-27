@@ -6,7 +6,7 @@ import { RequestClient, newKey } from './request-client';
 import { EASE, reducedMotion } from './motion';
 
 type State = { kind: 'form' } | { kind: 'sending' } | { kind: 'sent'; dryRun: boolean } | { kind: 'failed'; reason: 'offline' | 'server' | 'rate' };
-type FieldName = 'where' | 'city' | 'signers' | 'document' | 'date' | 'time' | 'lang' | 'name' | 'phone' | 'email' | 'notes';
+type FieldName = 'city' | 'zip' | 'signers' | 'document' | 'date' | 'time' | 'lang' | 'name' | 'phone' | 'email' | 'notes';
 type Fields = Partial<Record<FieldName, string>>;
 const STORE = 'lp-request-notary';
 
@@ -36,12 +36,8 @@ const STORE = 'lp-request-notary';
         </ol>
         <div class="step-viewport">
           <fieldset class="step" [class.is-current]="!isFinal() && step() === 1" #s1><legend tabindex="-1">{{ t().request.legends[0] }}</legend>
-            <div class="choice" role="radiogroup" [attr.aria-label]="t().request.steps[0]">
-              <label><input type="radio" name="where" value="mobile" [checked]="f().where !== 'office'" (change)="set('where', 'mobile')"> {{ t().request.whereMobile }}</label>
-              <label><input type="radio" name="where" value="office" [checked]="f().where === 'office'" (change)="set('where', 'office')"> {{ t().request.whereOffice }}</label>
-            </div>
             <div class="row">
-              <label class="field"><span>{{ t().request.city }}@if (f().where === 'office') { <em>{{ t().request.optional }}</em>}</span>
+              <label class="field"><span>{{ t().request.city }}</span>
                 <select name="city" autocomplete="address-level2" [class.is-invalid]="err('city')" [attr.aria-invalid]="!!err('city')" (change)="set('city', $any($event.target).value)">
                   <option value="">{{ t().request.cityPlaceholder }}</option>
                   @for (c of cities; track c.slug) { <option [value]="c.slug" [selected]="f().city === c.slug">{{ c.name }}</option> }
@@ -49,12 +45,19 @@ const STORE = 'lp-request-notary';
                 </select>
                 @if (err('city')) { <span class="field-error">{{ msg(err('city')) }}</span> }
               </label>
+              <label class="field"><span>{{ t().request.zip }} <em>{{ t().request.optional }}</em></span>
+                <input name="zip" type="text" inputmode="numeric" autocomplete="postal-code" maxlength="10" [value]="f().zip ?? ''" [class.is-invalid]="err('zip')" (input)="set('zip', $any($event.target).value)">
+                @if (err('zip')) { <span class="field-error">{{ msg(err('zip')) }}</span> }
+              </label>
+            </div>
+            <p class="small">{{ travelNote }}</p>
+            <div class="row">
               <label class="field"><span>{{ t().request.signers }}</span>
                 <input name="signers" type="number" inputmode="numeric" min="1" max="20" [value]="f().signers ?? '1'" [class.is-invalid]="err('signers')" (input)="set('signers', $any($event.target).value)">
                 @if (err('signers')) { <span class="field-error">{{ msg(err('signers')) }}</span> }
               </label>
+              <label class="field"><span>{{ t().request.document }} <em>{{ t().request.optional }}</em></span><input name="document" type="text" autocomplete="off" [placeholder]="t().request.documentPlaceholder" [value]="f().document ?? ''" (input)="set('document', $any($event.target).value)"></label>
             </div>
-            <label class="field"><span>{{ t().request.document }} <em>{{ t().request.optional }}</em></span><input name="document" type="text" autocomplete="off" [placeholder]="t().request.documentPlaceholder" [value]="f().document ?? ''" (input)="set('document', $any($event.target).value)"></label>
             <div class="step-nav"><button type="button" class="btn btn-primary" (click)="next()">{{ t().request.next }}</button></div>
           </fieldset>
           <fieldset class="step" [class.is-current]="!isFinal() && step() === 2" #s2><legend tabindex="-1">{{ t().request.legends[1] }}</legend>
@@ -135,7 +138,8 @@ export class RequestForm {
   protected readonly client = inject(RequestClient);
   protected readonly t = this.i18n.t;
   protected readonly site = SITE;
-  protected readonly cities = CITIES.filter((c) => !c.pending);
+  protected readonly cities = CITIES;
+  protected readonly travelNote = this.i18n.fmt(this.t().request.travelNote, { flat: SITE.travel.flat, miles: SITE.travel.flatMiles, perMile: SITE.travel.perMile, base: SITE.travel.base });
   protected readonly times = TIMES;
   protected readonly langs = [{ code: 'en', name: 'English' }, { code: 'uk', name: 'Українська' }, { code: 'ru', name: 'Русский' }];
   protected readonly step = signal(1);
@@ -259,7 +263,7 @@ export class RequestForm {
   protected summary() {
     const v = this.input(), t = this.t().request;
     const city = this.cities.find((c) => c.slug === v.city)?.name ?? t.cityOther;
-    const where = v.where === 'office' ? t.summaryOffice : this.i18n.fmt(t.summaryMobile, { city });
+    const where = this.i18n.fmt(t.summaryMobile, { city });
     const date = v.date ? new Date(`${v.date}T12:00`).toLocaleDateString(this.i18n.locale(), { weekday: 'short', month: 'short', day: 'numeric' }) : '';
     return [where, `${date}, ${t.times[TIMES.indexOf(v.time ?? 'any')].toLowerCase()}`, v.name].join(' · ');
   }

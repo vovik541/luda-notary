@@ -71,6 +71,7 @@ export class ResultPage {
       <div class="result-actions">
         <a class="link" [href]="i18n.href('/')">{{ t().common.home }}</a>
         <a class="link" [href]="i18n.href('/notary/')">{{ t().nav.notary }}</a>
+        <a class="link" [href]="i18n.href('/contact/')">{{ t().nav.contact }}</a>
         <a class="link" [href]="i18n.href('/reviews/')">{{ t().nav.reviews }}</a>
         <a class="link" [href]="i18n.href('/') + '#request'">{{ t().nav.request }}</a>
       </div>

@@ -401,3 +401,36 @@ The site now deploys to **Cloudflare Pages**, not Workers with static assets. Th
 - **Static assets:** `_redirects`, `_headers` and nested `404.html` behave the same on Pages. `npm run check` passes against `wrangler pages dev` for both builds.
 - **Indexing:** production builds also send `X-Robots-Tag: noindex` on `*.pages.dev`, so only the custom domain can be indexed.
 - **Draft mode on the production branch:** the Pages production branch (`master`) runs the draft build and draft runtime vars until launch.
+
+## 15. Round 2: Liudmyla's brief (27 Nov 2026)
+
+Source: `website information.odt`. It covers the brand, a bio, the services, contacts, fees and both credentials. The current scope is local development only, with no branches or deploys yet.
+
+### Decisions taken
+
+- **Brand:** "Mila Petruk · Notary & Document Help". Full name in About and credentials: Liudmyla "Mila" Petruk.
+- **Phone:** (916) 301-3829. The brief also shows 301-3029 once, which we treat as a typo.
+- **Base:** the brief is the source of truth.
+  - The mobile travel fee is $40 within 10 driving miles of Loomis, plus $2 per additional mile of one-way driving distance. Notarial fees are separate.
+  - Notary work is mobile only; the "visit her in Citrus Heights" option is gone.
+  - LDA appointments happen at 2117 Cottage Way, Sacramento, CA 95825, by appointment only.
+- **LDA registration:** Sacramento County No. 2026-004, expires April 23, 2028. Both are owner-provided. Production keeps `LDA_PUBLISHED=false` until they are checked against the county list.
+- **New services** (each with its own page and quote form):
+  - Apostille Assistance: she helps the client submit the document. The California Secretary of State issues the apostille, so we never write "certified apostille services".
+  - Certified Translation Assistance: arranged through professional translators. She does not translate herself.
+- **Ukrainian legal background:** the site says "master's degree in law" and "legal work in Ukraine". It never says "attorney" until a California lawyer approves (see Q1).
+- **Multi-page site:** the A3 landing stays as the home page; every service, About and Contact gets its own page. City pages follow §3: only cities with distinct content.
+- **Reference sites:** dmytrolyushenko.com is not a design reference. The approved A3 art direction stays.
+
+### Important open questions (ours, to settle with Liudmyla or a lawyer)
+
+| # | Question | Who | Why it matters |
+|---|---|---|---|
+| Q1 | May the site mention her Ukrainian attorney credential (2018)? | California lawyer | She is not a State Bar Registered Foreign Legal Consultant (unlike the reference site's owner). "Attorney" on a California notary/LDA site risks implying a licence to practise law (B&P §6126; notary advertising rules, Gov. Code §8219.5) |
+| Q2 | Is the LDA registration (2026-004, exp. 2028-04-23) on the Sacramento County list exactly as written? | Liudmyla / county | Required before publishing LDA pages (`LDA_PUBLISHED`). Note: with the flag off, a production build still names her role "Legal Document Assistant" in the hero, About and some meta text, without the LDA pages or disclosures. Before any production launch, either verify and turn the flag on, or add notary-only wording |
+| Q3 | Which cities should get their own pages, and which are within 10 driving miles of Loomis (flat $40)? | Liudmyla | City pages need true, distinct content; we will not guess distances |
+| Q4 | Does she still see notary clients anywhere in person (Citrus Heights or Cottage Way)? | Liudmyla | The brief describes notary work as mobile only |
+| Q5 | Apostille and translation pricing: fixed numbers, or a quote only? | Liudmyla | Pages currently say "quote before you book" |
+| Q6 | Hours: keep Mon–Thu 10–8 and Fri 10–6? | Liudmyla | The brief does not mention hours |
+| Q7 | Wording of the UK/RU legal notices | California lawyer | Gov. Code §8219.5 (blocker B6) |
+| Q8 | The remote LDA/FBN Notice-by-mail flow and the 24-hour cancellation | California lawyer | Guide §6; to settle before the FBN flow is built |

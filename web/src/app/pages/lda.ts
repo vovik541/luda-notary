@@ -4,15 +4,15 @@ import { Seo } from '../core/seo';
 import { SITE } from '../content/site';
 import { Reveal } from '../shared/motion';
 import { FaqChat } from '../shared/faq-chat';
-import { LdaForm } from '../shared/lda-form';
+import { InquiryForm } from '../shared/inquiry-form';
 
 /**
- * Document assistance (LDA). Only routed when LDA_PUBLISHED is true. In draft builds it carries the
- * "Internal draft" bar and the owner-provided registration line; production shows neither until verified.
+ * Legal document assistance (LDA). Only routed when LDA_PUBLISHED is true. The registration line (name, county,
+ * number, expiry) is part of the required disclosures; draft builds also carry the "Internal draft" bar.
  */
 @Component({
   selector: 'lp-lda',
-  imports: [Reveal, FaqChat, LdaForm],
+  imports: [Reveal, FaqChat, InquiryForm],
   template: `
     @if (draft) { <div class="proto-bar" role="note"><span>{{ t().common.draftBar }}</span></div> }
     <main id="main">
@@ -32,18 +32,22 @@ import { LdaForm } from '../shared/lda-form';
         <h2 id="pr-h">{{ t().ldaPage.pricingH2 }}</h2>
         <p lpReveal>{{ t().ldaPage.pricing }}</p>
       </div></section>
+      <section class="page-sec" aria-labelledby="wh-h"><div class="wrap split">
+        <h2 id="wh-h">{{ t().ldaPage.whereH2 }}</h2>
+        <p lpReveal>{{ t().ldaPage.where }}</p>
+      </div></section>
       <section class="page-sec" aria-labelledby="ds-h"><div class="wrap split">
         <h2 id="ds-h">{{ t().ldaPage.disclosureH2 }}</h2>
         <div class="disclosure">
           <p>{{ t().ldaPage.disclosure }}</p>
-          @if (draft) { <p class="lda-note">{{ registration }}</p> }
+          <p class="lda-note">{{ registration }}</p>
         </div>
       </div></section>
       <section class="faq" aria-labelledby="lfq-h"><div class="wrap">
         <h2 id="lfq-h">{{ t().ldaPage.faqH2 }}</h2>
         @defer (on viewport; hydrate on viewport) { <lp-faq-chat [items]="t().ldaPage.faq" [note]="t().ldaPage.disclosure" /> } @placeholder { <div style="min-height: 440px"></div> }
       </div></section>
-      @defer (on viewport; hydrate on viewport) { <lp-lda-form /> } @placeholder { <div style="min-height: 560px"></div> }
+      @defer (on viewport; hydrate on viewport) { <lp-inquiry-form service="lda" /> } @placeholder { <div style="min-height: 560px"></div> }
     </main>
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -52,7 +56,7 @@ export class LdaPage {
   protected readonly i18n = inject(I18n);
   protected readonly t = this.i18n.t;
   protected readonly draft = SITE_ENV !== 'production';
-  protected readonly registration = this.i18n.fmt(this.t().ldaPage.registration, { county: SITE.lda.county, number: SITE.lda.number });
+  protected readonly registration = this.i18n.fmt(this.t().ldaPage.registration, { county: SITE.lda.county, number: SITE.lda.number, expires: this.t().trust.ldaRows[2].dd });
   constructor() {
     const t = this.t();
     // Draft LDA pages are never indexed, even if a preview build is crawled.

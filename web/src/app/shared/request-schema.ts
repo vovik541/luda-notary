@@ -1,8 +1,9 @@
-// Shared by the browser form and the API Worker (worker/index.ts): one definition of what a valid request is.
+// Shared by the browser form and the API (api/handler.ts): one definition of what a valid request is.
 // Plain TypeScript, no Angular imports.
-export const SERVICES = ['notary', 'lda'] as const;
+export const SERVICES = ['notary', 'lda', 'apostille', 'translation'] as const;
+/** Services sent through the short inquiry form (everything except the notary appointment). */
+export const INQUIRY_SERVICES = ['lda', 'apostille', 'translation'] as const;
 export const LANGS = ['en', 'uk', 'ru'] as const;
-export const WHERE = ['mobile', 'office'] as const;
 export const TIMES = ['any', 'morning', 'afternoon', 'evening'] as const;
 export const CONTACT_PREFS = ['call', 'text', 'email'] as const;
 export const CITY_SLUGS = [
@@ -11,20 +12,21 @@ export const CITY_SLUGS = [
 ] as const;
 
 export type Service = (typeof SERVICES)[number];
-export type ErrorCode = 'required' | 'phone' | 'email' | 'date' | 'signers';
+export type InquiryService = (typeof INQUIRY_SERVICES)[number];
+export type ErrorCode = 'required' | 'phone' | 'email' | 'date' | 'signers' | 'zip';
 
 export type RequestInput = {
   service: Service;
   locale: (typeof LANGS)[number];
   key: string; // idempotency key (UUID), generated once per draft in the browser
-  // notary
-  where?: (typeof WHERE)[number];
+  // notary (always mobile)
   city?: (typeof CITY_SLUGS)[number] | '';
+  zip?: string; // for the travel quote
   signers?: number;
   document?: string;
   date?: string; // YYYY-MM-DD
   time?: (typeof TIMES)[number];
-  // lda
+  // lda, apostille, translation
   docType?: string;
   description?: string;
   contactPref?: (typeof CONTACT_PREFS)[number];
@@ -45,7 +47,7 @@ const text = (v: unknown, max: number) => (typeof v === 'string' ? v.replace(/\s
 const longText = (v: unknown, max: number) => (typeof v === 'string' ? v.replace(/\r\n?/g, '\n').trim().slice(0, max) : '');
 
 /** Which fields belong to which step of the notary form (for per-step validation in the browser). */
-export const NOTARY_STEPS: (keyof RequestInput)[][] = [['where', 'city', 'signers', 'document'], ['date', 'time', 'lang'], ['name', 'phone', 'email', 'notes']];
+export const NOTARY_STEPS: (keyof RequestInput)[][] = [['city', 'zip', 'signers', 'document'], ['date', 'time', 'lang'], ['name', 'phone', 'email', 'notes']];
 
 /**
  * Normalise and validate untrusted input. `today` is YYYY-MM-DD in the business time zone.
@@ -71,13 +73,14 @@ export function validateRequest(raw: Record<string, unknown>, today: string): { 
   if (value.email && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(value.email)) errors.email = 'email';
 
   if (service === 'notary') {
-    value.where = pick(WHERE, raw['where'], 'mobile');
     value.city = pick(CITY_SLUGS, raw['city']) ?? '';
+    value.zip = text(raw['zip'], 10);
     value.signers = Number.parseInt(String(raw['signers'] ?? '1'), 10);
     value.document = text(raw['document'], LIMITS.document);
     value.date = text(raw['date'], 10);
     value.time = pick(TIMES, raw['time'], 'any');
-    if (value.where === 'mobile' && !value.city) errors.city = 'required';
+    if (!value.city) errors.city = 'required';
+    if (value.zip && !/^\d{5}(-\d{4})?$/.test(value.zip)) errors.zip = 'zip';
     if (!Number.isInteger(value.signers) || value.signers < 1 || value.signers > 20) errors.signers = 'signers';
     if (!value.date) errors.date = 'required';
     else if (!/^\d{4}-\d{2}-\d{2}$/.test(value.date) || value.date < today) errors.date = 'date';
@@ -87,7 +90,7 @@ export function validateRequest(raw: Record<string, unknown>, today: string): { 
     value.contactPref = pick(CONTACT_PREFS, raw['contactPref'], 'call');
     value.ack = raw['ack'] === true || raw['ack'] === 'on' || raw['ack'] === 'true';
     if (!value.description) errors.description = 'required';
-    if (!value.ack) errors.ack = 'required';
+    if (service === 'lda' && !value.ack) errors.ack = 'required';
     if (value.contactPref === 'email' && !value.email) errors.email = 'required';
   }
   return { value, errors };

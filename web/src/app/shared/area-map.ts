@@ -1,13 +1,18 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { DomSanitizer } from '@angular/platform-browser';
 import { I18n } from '../core/i18n';
 
-/** Schematic service-area map from the prototype (positions are approximate; the city list is the reference). */
+// The Google Business Profile pin from the earlier site, always in English (language en, region US) on every locale.
+const MAP_SRC = 'https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d546711.1667731383!2d-121.71751815493515!3d38.62928851375894!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x4651ecc286c73805%3A0x469413940171f536!2sLiudmyla%20Petruk%20Notary!5e0!3m2!1sen!2sus!4v1775253374215!5m2!1sen!2sus';
+
+/** Service-area map: an embedded Google map, loaded only when it nears the viewport. The city list stays the reference. */
 @Component({
   selector: 'lp-area-map',
-  template: `<figure class="map"><svg viewBox="-60 20 600 620" role="img" aria-labelledby="map-t map-d"><title id="map-t">{{ t().area.mapTitle }}</title><desc id="map-d">{{ t().area.mapDesc }}</desc><polygon class="area" points="30.9,424.5 61.2,285.8 221.3,38.1 421.3,38.9 345.4,303.4 147.7,622.6"/><g class="pt"><circle cx="219.6" cy="64.0" r="4.5"/><text x="227.6" y="68.0" text-anchor="start">Lincoln</text></g><g class="pt"><circle cx="404.2" cy="58.5" r="4.5"/><text x="395.2" y="62.5" text-anchor="end">Auburn</text></g><g class="pt"><circle cx="268.3" cy="175.4" r="4.5"/><text x="259.3" y="179.4" text-anchor="end">Rocklin</text></g><g class="pt is-pending"><circle cx="305.1" cy="142.3" r="4.5"/><text x="314.1" y="146.3" text-anchor="start">Loomis ?</text></g><g class="pt"><circle cx="223.9" cy="218.5" r="4.5"/><text x="214.9" y="222.5" text-anchor="end">Roseville</text></g><g class="pt is-base"><circle cx="229.9" cy="268.1" r="7"/><text x="238.9" y="272.1" text-anchor="start">Citrus Heights</text></g><g class="pt"><circle cx="188.0" cy="267.0" r="4.5"/><text x="179.0" y="271.0" text-anchor="end">Antelope</text></g><g class="pt"><circle cx="276.9" cy="299.0" r="4.5"/><text x="276.9" y="289.0" text-anchor="middle">Orangevale</text></g><g class="pt"><circle cx="237.6" cy="336.6" r="4.5"/><text x="246.6" y="340.6" text-anchor="start">Fair Oaks</text></g><g class="pt"><circle cx="189.7" cy="367.4" r="4.5"/><text x="180.7" y="371.4" text-anchor="end">Carmichael</text></g><g class="pt"><circle cx="319.6" cy="300.1" r="4.5"/><text x="328.6" y="312.1" text-anchor="start">Folsom</text></g><g class="pt"><circle cx="211.9" cy="398.3" r="4.5"/><text x="220.9" y="402.3" text-anchor="start">Rancho Cordova</text></g><g class="pt"><circle cx="51.3" cy="408.3" r="4.5"/><text x="51.3" y="428.3" text-anchor="middle">Sacramento</text></g><g class="pt"><circle cx="147.0" cy="384.0" r="4.5"/><text x="138.0" y="388.0" text-anchor="end">Arden-Arcade</text></g><g class="pt"><circle cx="152.1" cy="291.3" r="4.5"/><text x="143.1" y="307.3" text-anchor="end">North Highlands</text></g><g class="pt"><circle cx="87.2" cy="285.8" r="4.5"/><text x="83.2" y="275.8" text-anchor="end">Rio Linda</text></g><g class="pt"><circle cx="152.1" cy="597.0" r="4.5"/><text x="161.1" y="601.0" text-anchor="start">Elk Grove</text></g></svg><figcaption>{{ t().area.mapCaption }}</figcaption></figure>`,
+  template: `<figure class="map map-google"><iframe [src]="src" [title]="t().area.mapTitle" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe><figcaption>{{ t().area.mapCaption }}</figcaption></figure>`,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { style: 'display:contents' },
 })
 export class AreaMap {
   protected readonly t = inject(I18n).t;
+  // A fixed, hard-coded Google URL (never user input), so trusting it as a resource URL is safe.
+  protected readonly src = inject(DomSanitizer).bypassSecurityTrustResourceUrl(MAP_SRC);
 }

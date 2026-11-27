@@ -27,7 +27,7 @@ import { RequestForm } from '../shared/request-form';
               <ul class="city-list" lpReveal>
                 @for (c of county.cities; track c.slug) {
                   <li [class.base]="c.base" translate="no">
-                    @if (c.indexed) { <a [href]="i18n.href('/mobile-notary/' + c.slug + '/')">{{ c.name }}</a> } @else { {{ c.name }}{{ c.pending ? '*' : '' }} }
+                    @if (c.indexed) { <a [href]="i18n.href('/mobile-notary/' + c.slug + '/')">{{ c.name }}</a> } @else { {{ c.name }} }
                   </li>
                 }
               </ul>
@@ -86,7 +86,7 @@ export class CityPage {
   constructor() {
     const t = this.t(), path = `/mobile-notary/${this.slug}/`;
     inject(Seo).set({
-      title: `${this.copy.h1} · Liudmyla Petruk`, description: this.copy.lede, path,
+      title: `${this.copy.h1} · Mila Petruk`, description: this.copy.lede, path,
       breadcrumb: [{ name: t.common.home, path: '/' }, { name: t.areaPage.h1, path: '/service-area/' }, { name: this.city.name, path }],
     });
   }

@@ -10,14 +10,22 @@ import { SITE } from '../content/site';
   selector: 'lp-header',
   template: `
     <header class="top"><div class="wrap top-row">
-      <a class="brand" [href]="i18n.href('/')"><img src="/brand/monogram-gold.png" width="202" height="188" alt=""><span translate="no">{{ site.name }}<small>Notary Public</small></span></a>
+      <a class="brand" [href]="i18n.href('/')"><img src="/brand/monogram-gold.png" width="202" height="188" alt=""><span translate="no">{{ site.name }}<small>{{ site.tagline }}</small></span></a>
       <nav class="nav" id="nav" [class.open]="open()" [attr.aria-label]="t().nav.services" (click)="onNavClick($event)">
-        <a [href]="home + '#services'">{{ t().nav.services }}</a>
+        <div class="nav-drop">
+          <a [href]="home + '#services'">{{ t().nav.services }}</a>
+          <ul class="drop">
+            <li><a [href]="i18n.href('/notary/')">{{ t().nav.notary }}</a></li>
+            @if (lda) { <li><a [href]="i18n.href('/document-assistance/')">{{ t().nav.lda }}</a></li> }
+            <li><a [href]="i18n.href('/apostille/')">{{ t().nav.apostille }}</a></li>
+            <li><a [href]="i18n.href('/certified-translation/')">{{ t().nav.translation }}</a></li>
+          </ul>
+        </div>
         <a [href]="i18n.href('/service-area/')">{{ t().nav.area }}</a>
         <a [href]="home + '#fees'">{{ t().nav.fees }}</a>
         <a [href]="i18n.href('/reviews/')">{{ t().nav.reviews }}</a>
-        <a [href]="home + '#about'">{{ t().nav.about }}</a>
-        <a [href]="home + '#contact'">{{ t().nav.contact }}</a>
+        <a [href]="i18n.href('/about/')">{{ t().nav.about }}</a>
+        <a [href]="i18n.href('/contact/')">{{ t().nav.contact }}</a>
         <div class="nav-more"><ng-container *ngTemplateOutlet="lang" /></div>
       </nav>
       <div class="top-cta">
@@ -46,6 +54,7 @@ export class Header {
   protected readonly site = SITE;
   protected readonly home = this.i18n.href('/');
   protected readonly open = signal(false);
+  protected readonly lda = LDA_PUBLISHED;
 
   protected langHref(l: Locale) {
     return localePath(l, this.seo.path());
