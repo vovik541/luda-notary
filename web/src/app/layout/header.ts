@@ -12,6 +12,8 @@ import { SITE } from '../content/site';
     <header class="top"><div class="wrap top-row">
       <a class="brand" [href]="i18n.href('/')"><img src="/brand/monogram-gold.png" width="202" height="188" alt=""><span translate="no">{{ site.name }}<small>{{ site.tagline }}</small></span></a>
       <nav class="nav" id="nav" [class.open]="open()" [attr.aria-label]="t().nav.services" (click)="onNavClick($event)">
+        <a [href]="i18n.href('/about/')">{{ t().nav.about }}</a>
+        <a [href]="i18n.href('/contact/')">{{ t().nav.contact }}</a>
         <div class="nav-drop">
           <a [href]="home + '#services'">{{ t().nav.services }}</a>
           <ul class="drop">
@@ -24,8 +26,6 @@ import { SITE } from '../content/site';
         <a [href]="i18n.href('/service-area/')">{{ t().nav.area }}</a>
         <a [href]="home + '#fees'">{{ t().nav.fees }}</a>
         <a [href]="i18n.href('/reviews/')">{{ t().nav.reviews }}</a>
-        <a [href]="i18n.href('/about/')">{{ t().nav.about }}</a>
-        <a [href]="i18n.href('/contact/')">{{ t().nav.contact }}</a>
         <div class="nav-more"><ng-container *ngTemplateOutlet="lang" /></div>
       </nav>
       <div class="top-cta">

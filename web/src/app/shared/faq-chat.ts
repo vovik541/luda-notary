@@ -6,7 +6,7 @@ export type QA = { q: string; a: string };
 type Bubble = { id: number; who: 'her' | 'you'; text: string; typing?: boolean };
 
 /**
- * FAQ as a chat with Mila (prototype A3): a question becomes your bubble, a short typing pause, then her answer.
+ * FAQ as a chat with Liudmyla (prototype A3): a question becomes your bubble, a short typing pause, then her answer.
  * The first question arrives already answered, so the chat never opens empty (persona test, service pages).
  * The prerendered HTML holds the plain Q&A list (SEO, no-JS); the chat replaces it after hydration.
  * Reduced motion: the answer appears at once.
@@ -21,7 +21,7 @@ type Bubble = { id: number; who: 'her' | 'you'; text: string; typing?: boolean }
         }
       </div>
       <div class="chat-window">
-        <div class="chat-head"><img src="/img/liudmyla-cutout-head.webp" width="480" height="584" alt="" loading="lazy"><p><b translate="no">{{ name() }}</b><span>{{ note() }}</span></p></div>
+        <div class="chat-head"><img src="/img/liudmyla-cutout-head.webp" width="480" height="584" alt="" loading="lazy"><p><b translate="no">{{ who() }}</b><span>{{ note() }}</span></p></div>
         <div class="chat-log" #log role="log" aria-live="polite" [attr.aria-label]="t().faq.answersLabel">
           <p class="bubble from-her">{{ t().faq.greet }}</p>
           @for (b of shown(); track b.id) {
@@ -44,9 +44,11 @@ type Bubble = { id: number; who: 'her' | 'you'; text: string; typing?: boolean }
 })
 export class FaqChat {
   readonly items = input.required<QA[]>();
-  readonly name = input('Mila');
+  readonly name = input<string | null>(null);
   readonly note = input('');
-  protected readonly t = inject(I18n).t;
+  private readonly i18n = inject(I18n);
+  protected readonly t = this.i18n.t;
+  protected readonly who = computed(() => this.name() ?? (this.i18n.locale() === 'en' ? 'Liudmyla' : 'Людмила'));
   // null until the visitor asks something: until then the first question is shown answered.
   protected readonly bubbles = signal<Bubble[] | null>(null);
   protected readonly shown = computed<Bubble[]>(() => this.bubbles() ?? this.first());

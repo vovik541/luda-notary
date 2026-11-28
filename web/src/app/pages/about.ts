@@ -3,7 +3,7 @@ import { I18n } from '../core/i18n';
 import { Seo } from '../core/seo';
 import { Reveal } from '../shared/motion';
 
-/** About Liudmyla "Mila" Petruk: the owner's bio (plan §15), credentials and why work with her. */
+/** About Liudmyla Petruk: the owner's bio (plan §15), credentials and why work with her. */
 @Component({
   selector: 'lp-about',
   imports: [Reveal],

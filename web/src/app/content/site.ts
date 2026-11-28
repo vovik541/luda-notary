@@ -1,7 +1,7 @@
 // Verified business facts. Anything not confirmed by the owner stays out, or behind a flag.
 export const SITE = {
-  name: 'Mila Petruk',
-  fullName: 'Liudmyla “Mila” Petruk',
+  name: 'Liudmyla Petruk',
+  fullName: 'Liudmyla Petruk',
   tagline: 'Notary & Document Help',
   phone: '+1 (916) 301-3829',
   tel: '+19163013829',
@@ -14,10 +14,9 @@ export const SITE = {
   // LDA appointments only; notary work is mobile.
   office: { street: '2117 Cottage Way', city: 'Sacramento', region: 'CA', zip: '95825' },
   // Mobile travel fee, measured as one-way driving distance from the base.
-  travel: { base: 'Loomis', flat: 40, flatMiles: 10, perMile: 2 },
+  travel: { base: 'Loomis', flat: 40, flatMiles: 10, perMile: '1.20' },
   hours: [
-    { days: ['Mo', 'Tu', 'We', 'Th'], opens: '10:00', closes: '20:00' },
-    { days: ['Fr'], opens: '10:00', closes: '18:00' },
+    { days: ['Mo', 'Tu', 'We', 'Th', 'Fr'], opens: '09:00', closes: '18:00' },
   ],
   rating: { score: '5.0', count: 26, asOf: '2026-10' },
 };

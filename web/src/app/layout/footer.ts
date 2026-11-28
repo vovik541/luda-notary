@@ -37,7 +37,7 @@ import { SITE } from '../content/site';
         <p>{{ t().footer.rights }} · <span class="foot-links"><a [href]="i18n.href('/privacy/')">{{ t().footer.privacy }}</a><a [href]="i18n.href('/terms/')">{{ t().footer.terms }}</a></span></p>
         <p>{{ t().footer.credit }} <span translate="no">ReIskra</span> · <span translate="no">Volodymyr Khymych</span></p>
       </div>
-      <p class="foot-credit">Portrait: Liudmyla “Mila” Petruk. Fonts: Literata, Inter; the scroll line is written in EMS Allure (SIL Open Font License). <a href="/licenses/third-party-javascript.txt">Licences</a></p>
+      <p class="foot-credit">Portrait: Liudmyla Petruk. Fonts: Literata, Inter; the scroll line is written in EMS Allure (SIL Open Font License). <a href="/licenses/third-party-javascript.txt">Licences</a></p>
     </div></footer>
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,

@@ -86,7 +86,7 @@ export class CityPage {
   constructor() {
     const t = this.t(), path = `/mobile-notary/${this.slug}/`;
     inject(Seo).set({
-      title: `${this.copy.h1} · Mila Petruk`, description: this.copy.lede, path,
+      title: `${this.copy.h1} · ${this.i18n.locale() === 'en' ? 'Liudmyla Petruk' : 'Людмила Петрук'}`, description: this.copy.lede, path,
       breadcrumb: [{ name: t.common.home, path: '/' }, { name: t.areaPage.h1, path: '/service-area/' }, { name: this.city.name, path }],
     });
   }
