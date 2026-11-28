@@ -77,6 +77,9 @@ writeFileSync(join(out, '_headers'), `/*
   Cache-Control: public, max-age=604800
 /brand/*
   Cache-Control: public, max-age=604800
+/admin/*
+  X-Robots-Tag: noindex, nofollow
+  Cache-Control: no-store
 ${env === 'production' ? `https://:project.pages.dev/*
   X-Robots-Tag: noindex, nofollow
 https://:version.:project.pages.dev/*
@@ -99,7 +102,7 @@ for (const file of pages) {
   entries.push({ url, alternates });
 }
 if (env === 'production') {
-  writeFileSync(join(out, 'robots.txt'), `User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /request/\n\nSitemap: ${SITE_URL}/sitemap.xml\n`);
+  writeFileSync(join(out, 'robots.txt'), `User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /request/\nDisallow: /admin/\nDisallow: /go/\n\nSitemap: ${SITE_URL}/sitemap.xml\n`);
   const today = new Date().toISOString().slice(0, 10);
   writeFileSync(join(out, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${entries
     .sort((a, b) => a.url.localeCompare(b.url))

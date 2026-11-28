@@ -11,5 +11,10 @@
   "name": "liudmyla-petruk-notary",
   "pages_build_output_dir": "./dist/site/browser",
   "compatibility_date": "2026-10-01",
-  "vars": { "SITE_ENV": "preview", "LDA_PUBLISHED": "true" }
+  "vars": { "SITE_ENV": "preview", "LDA_PUBLISHED": "true" },
+  // Short links (/go/…) and the admin page (/admin/). Create once with `npx wrangler d1 create liudmyla-links`,
+  // put the printed database_id here, then `npm run db:migrate`. Locally the placeholder id is fine (local SQLite).
+  "d1_databases": [
+    { "binding": "DB", "database_name": "liudmyla-links", "database_id": "00000000-0000-0000-0000-000000000000", "migrations_dir": "migrations" }
+  ]
 }

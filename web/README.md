@@ -58,6 +58,21 @@ Run `npx wrangler pages project create liudmyla-petruk-notary --production-branc
 3. **Rate limit:** Pages Functions have no Rate Limiting binding, so add a WAF rule on the custom domain's zone: Security → WAF → Rate limiting rules. Match `URI Path equals /api/request` and `Request Method equals POST`, allow 5 requests per 1 minute per IP, and set the action to Block. On `*.pages.dev` alone there is no zone to add it to; Turnstile and the time-trap still apply there.
 4. **Custom domain:** add it under the project's Custom domains. Do this only at launch (blocker B1).
 
+### Short links and the admin page (`/go/…`, `/admin/`)
+
+Liudmyla creates links such as `/go/ig-post-24` on `/admin/`. Each opens a page of the site with UTM tags and adds one click to that source. The source is also included in form emails ("Came from"). Bots, link previews, prefetches and HEAD requests are not counted. No IP addresses or cookies are stored. Code: `api/links.ts`, `functions/go/[slug].ts`, `public/admin/`.
+
+**Do steps 1–2 before deploying.** `wrangler.jsonc` binds the database, and a deploy with the placeholder id fails.
+
+1. **Database:** run `npx wrangler d1 create liudmyla-links`, put the printed `database_id` into `wrangler.jsonc` (`d1_databases`), then run `npm run db:migrate`.
+2. **Pages binding (Git builds):** Settings → Bindings → add D1 database, variable `DB`, database `liudmyla-links`, for Production and Preview.
+3. **Cloudflare Access** (Zero Trust → Access → Applications → Self-hosted):
+   - **Domains:** two paths on the custom domain, `/admin` and `/api/admin`. Add the same two paths on `liudmyla-petruk-notary.pages.dev` too.
+   - **Policy:** Allow, Emails: Liudmyla's address (and yours). The login method is a one-time PIN by email.
+   - **Variables:** copy the application's **AUD tag** into a variable named `ACCESS_AUD`, and set `ACCESS_TEAM_DOMAIN` to `https://<team>.cloudflareaccess.com`.
+   - **Fails closed:** the API checks Access's signed token itself. Without these variables, or without a valid token, it answers 403.
+4. **Local:** run `npm run db:migrate:local` once. `.dev.vars` (git-ignored) contains `ADMIN_DEV_BYPASS="true"`, so `/admin/` works on localhost without Access. The bypass never applies to requests that came through Cloudflare (a tunnel, for example).
+
 ### Launch switch (draft → production)
 
 Change three things together:

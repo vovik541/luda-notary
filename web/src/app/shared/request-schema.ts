@@ -37,6 +37,8 @@ export type RequestInput = {
   phone: string;
   email?: string;
   notes?: string;
+  /** Short-link source from the page's UTM tags, e.g. "instagram / post / 24" (no personal data). */
+  source?: string;
 };
 
 export const LIMITS = { name: 80, phone: 30, email: 120, document: 120, docType: 120, description: 1200, notes: 1200 } as const;
@@ -64,6 +66,7 @@ export function validateRequest(raw: Record<string, unknown>, today: string): { 
     phone: text(raw['phone'], LIMITS.phone),
     email: text(raw['email'], LIMITS.email),
     notes: longText(raw['notes'], LIMITS.notes),
+    source: text(raw['source'], 120),
   };
   const errors: Partial<Record<keyof RequestInput, ErrorCode>> = {};
   if (!value.name) errors.name = 'required';

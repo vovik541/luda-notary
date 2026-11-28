@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Короткі посилання · адмінка</title>
+  <link rel="icon" href="/favicon.ico">
+  <link rel="stylesheet" href="/admin/admin.css">
+  <script type="module" src="/admin/admin.js"></script>
+</head>
+<body>
+  <header class="bar">
+    <div class="wrap bar-row">
+      <p class="brand">Liudmyla Petruk <span>Короткі посилання</span></p>
+      <a href="/cdn-cgi/access/logout" class="quiet" id="logout">Вийти</a>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <p class="alert" id="alert" hidden></p>
+
+    <section class="panel">
+      <h1>Статистика кліків</h1>
+      <div class="filters">
+        <div class="chips" role="group" aria-label="Період">
+          <button type="button" data-days="7">7 днів</button>
+          <button type="button" data-days="30" aria-pressed="true">30 днів</button>
+          <button type="button" data-days="90">90 днів</button>
+          <button type="button" data-days="365">Рік</button>
+        </div>
+        <label>Від <input type="date" id="from"></label>
+        <label>До <input type="date" id="to"></label>
+        <label>Канал <select id="channel"><option value="">усі</option></select></label>
+      </div>
+
+      <div class="totals" id="totals"></div>
+      <figure class="chart">
+        <svg id="chart" role="img" aria-label="Кліки по днях"></svg>
+        <figcaption id="chart-cap"></figcaption>
+      </figure>
+
+      <h2>По каналах</h2>
+      <div class="table-wrap"><table id="by-channel"><thead><tr><th>Канал</th><th class="num">Кліки</th><th>Частка</th></tr></thead><tbody></tbody></table></div>
+
+      <h2>По посиланнях</h2>
+      <div class="table-wrap">
+        <table id="links">
+          <thead><tr><th>Джерело</th><th>Коротке посилання</th><th>Веде на</th><th class="num">За період</th><th class="num">Усього</th><th></th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <label class="check"><input type="checkbox" id="show-archived"> Показати архівні</label>
+    </section>
+
+    <section class="panel">
+      <h2>Нове посилання</h2>
+      <p class="hint">Наприклад: канал <b>instagram</b>, тип <b>post</b>, мітка <b>24</b>. Посилання можна вставляти в пост, сторіз чи шапку профілю; кожен перехід додає +1 до цього джерела.</p>
+      <form id="create" class="create" novalidate>
+        <label>Канал *<input name="channel" list="channels" required maxlength="30" placeholder="instagram" autocomplete="off"></label>
+        <label>Тип<input name="kind" list="kinds" maxlength="30" placeholder="post" autocomplete="off"></label>
+        <label>Мітка<input name="label" maxlength="40" placeholder="24" autocomplete="off"></label>
+        <label>Веде на
+          <select name="target" id="target">
+            <optgroup label="English">
+              <option value="/">Головна</option>
+              <option value="/#request">Головна → форма запиту</option>
+              <option value="/notary/">Мобільний нотаріус</option>
+              <option value="/apostille/">Апостиль</option>
+              <option value="/certified-translation/">Переклад</option>
+              <option value="/document-assistance/">Допомога з документами (LDA)</option>
+              <option value="/reviews/">Відгуки</option>
+              <option value="/about/">Про мене</option>
+              <option value="/contact/">Контакти</option>
+            </optgroup>
+            <optgroup label="Українська">
+              <option value="/uk/">Головна (укр)</option>
+              <option value="/uk/#request">Форма запиту (укр)</option>
+              <option value="/uk/apostille/">Апостиль (укр)</option>
+              <option value="/uk/certified-translation/">Переклад (укр)</option>
+            </optgroup>
+            <optgroup label="Русский">
+              <option value="/ru/">Головна (рус)</option>
+              <option value="/ru/#request">Форма запиту (рус)</option>
+              <option value="/ru/apostille/">Апостиль (рус)</option>
+              <option value="/ru/certified-translation/">Переклад (рус)</option>
+            </optgroup>
+            <option value="custom">Інша сторінка…</option>
+          </select>
+        </label>
+        <label id="custom-wrap" hidden>Шлях сторінки<input name="custom" placeholder="/service-area/" autocomplete="off"></label>
+        <label>Своє коротке ім'я<input name="slug" maxlength="40" pattern="[a-z0-9][a-z0-9\-]*" placeholder="автоматично: ig-post-24" autocomplete="off"></label>
+        <button type="submit" class="btn">Створити посилання</button>
+        <p class="form-msg" id="create-msg" role="status"></p>
+      </form>
+      <datalist id="channels"><option value="instagram"><option value="facebook"><option value="tiktok"><option value="google"><option value="whatsapp"><option value="telegram"><option value="flyer"><option value="business-card"></datalist>
+      <datalist id="kinds"><option value="post"><option value="story"><option value="reel"><option value="bio"><option value="ad"><option value="profile"><option value="message"></datalist>
+    </section>
+
+    <p class="foot">Рахуються переходи людей: попередні перегляди посилань (Instagram, Facebook, WhatsApp, Telegram) і роботи не рахуються. IP-адреси й кукі відвідувачів не зберігаються. Дні рахуються за часом Каліфорнії.</p>
+  </main>
+</body>
+</html>

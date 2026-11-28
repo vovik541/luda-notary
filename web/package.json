@@ -10,6 +10,8 @@
     "check": "node scripts/check-site.mjs",
     "dev:pages": "wrangler pages dev --port 8790",
     "typecheck:api": "tsc -p api/tsconfig.json",
+    "db:migrate:local": "wrangler d1 migrations apply liudmyla-links --local",
+    "db:migrate": "wrangler d1 migrations apply liudmyla-links --remote",
     "deploy": "npm run build && wrangler pages deploy"
   },
   "private": true,

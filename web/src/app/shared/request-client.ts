@@ -12,6 +12,12 @@ declare global {
   interface Window { turnstile?: { render(el: HTMLElement, o: Record<string, unknown>): string; reset(id?: string): void } }
 }
 
+/** Where the visitor came from, read from this page's own UTM tags (set by a short link). Nothing is stored. */
+const source = () => {
+  const q = new URLSearchParams(location.search);
+  return ['utm_source', 'utm_medium', 'utm_campaign'].map((k) => q.get(k)?.trim()).filter(Boolean).join(' / ').slice(0, 120);
+};
+
 /** Talks to the API Worker. The same idempotency key is reused on every retry of one request. */
 @Injectable({ providedIn: 'root' })
 export class RequestClient {
@@ -26,7 +32,7 @@ export class RequestClient {
   async send(input: RequestInput, turnstile: string | null): Promise<SendResult> {
     this.warmUp();
     const t = await this.token;
-    const body = JSON.stringify({ ...input, t, turnstile, company: '' });
+    const body = JSON.stringify({ ...input, source: source(), t, turnstile, company: '' });
     for (let attempt = 0; attempt < 3; attempt++) {
       let res: Response;
       try {

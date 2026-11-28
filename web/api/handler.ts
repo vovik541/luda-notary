@@ -3,6 +3,7 @@
 //
 // POST /api/request          JSON (fetch) or form-encoded (no-JS) → validate → anti-abuse → idempotent send via Resend
 // GET  /api/request/token    signed time-trap token for the form
+// /api/admin/*               short links and their click counts, behind Cloudflare Access (api/links.ts)
 //
 // Anti-abuse, in order (plan §6): origin + size checks, honeypot, signed time-trap, server-side Turnstile
 // verification, shared-schema validation. Rate limiting is a Cloudflare WAF rule on the zone (README), because
@@ -11,6 +12,7 @@
 // Resend keeps it for 24 h (same key + same email → original result, no second send; still running → 409).
 // Function memory is never relied on. Without Resend secrets the API runs in dry-run mode: it validates, sends nothing.
 import { type RequestInput, todayInCalifornia, validateRequest } from '../src/app/shared/request-schema';
+import { handleAdmin } from './links';
 
 export interface Env {
   SITE_ENV: 'preview' | 'production';
@@ -20,6 +22,13 @@ export interface Env {
   RESEND_TO_EMAIL?: string;
   TURNSTILE_SECRET_KEY?: string;
   FORM_SECRET?: string;
+  /** D1 database with the short links (wrangler.jsonc → d1_databases). */
+  DB?: D1Database;
+  /** Cloudflare Access for /admin: team domain (https://<team>.cloudflareaccess.com) and the application's AUD tag. */
+  ACCESS_TEAM_DOMAIN?: string;
+  ACCESS_AUD?: string;
+  /** Local development only (.dev.vars): admin API without Access on localhost. */
+  ADMIN_DEV_BYPASS?: string;
 }
 
 const MAX_BODY = 8 * 1024;
@@ -38,6 +47,7 @@ const json = (status: number, body: object, extra: Record<string, string> = {}) 
 
 export async function handleApi(request: Request, env: Env): Promise<Response> {
   const url = new URL(request.url);
+  if (url.pathname.startsWith('/api/admin/')) return handleAdmin(request, env);
   if (url.pathname === '/api/request/token' && request.method === 'GET') return json(200, { t: await signToken(env, Date.now()) });
   if (url.pathname === '/api/request' || url.pathname === '/api/request/') {
     if (request.method !== 'POST') return json(405, { error: 'method' }, { allow: 'POST' });
@@ -185,6 +195,7 @@ export function buildEmail(v: RequestInput, unverified: boolean) {
     rows = [['Service', service], ['Document', v.docType || '—'], ['Needs help with', v.description || '—'], ['Preferred contact', v.contactPref ?? '—']];
   }
   rows.push(['Name', v.name], ['Phone', v.phone], ['Email', v.email || '—'], ['Language', LANG_NAMES[v.lang ?? 'en']], ['Page language', LANG_NAMES[v.locale]], ['Notes', v.notes || '—']);
+  if (v.source) rows.push(['Came from', v.source]);
   const tel = v.phone.replace(/[^\d+]/g, '');
   const text = `${rows.map(([k, val]) => `${k}: ${val}`).join('\n')}\n\nCall: tel:${tel}\nText: sms:${tel}\n${unverified ? '\nSent without JavaScript: anti-spam checks were limited.\n' : ''}`;
   const html = `<!doctype html><html><body style="margin:0;padding:24px;background:#faf8f4;font:16px/1.5 Arial,sans-serif;color:#14233a">
