@@ -45,7 +45,7 @@
 .rv-orig p { margin: 8px 0 0; color: var(--muted); font: 400 15px/1.55 var(--serif); }
 
 /* Request form: field errors and send states */
-.field-error { display: block; margin-top: 6px; font: 600 14px var(--sans); color: #a3402b; }
+.field-error { display: block; margin: 6px 0 0; font: 600 14px var(--sans); color: #a3402b; }
 .btn[aria-busy="true"] { opacity: .85; cursor: progress; }
 .btn[aria-busy="true"]::after { content: ""; width: 14px; height: 14px; border: 2px solid rgba(255,255,255,.45); border-top-color: #fff; border-radius: 50%; animation: spin .8s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }

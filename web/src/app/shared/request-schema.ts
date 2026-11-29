@@ -4,28 +4,20 @@ export const SERVICES = ['notary', 'lda', 'apostille', 'translation'] as const;
 /** Services sent through the short inquiry form (everything except the notary appointment). */
 export const INQUIRY_SERVICES = ['lda', 'apostille', 'translation'] as const;
 export const LANGS = ['en', 'uk', 'ru'] as const;
-export const TIMES = ['any', 'morning', 'afternoon', 'evening'] as const;
 export const CONTACT_PREFS = ['call', 'text', 'email'] as const;
-export const CITY_SLUGS = [
-  'antelope', 'arden-arcade', 'auburn', 'carmichael', 'citrus-heights', 'elk-grove', 'fair-oaks', 'folsom', 'lincoln', 'loomis',
-  'north-highlands', 'orangevale', 'rancho-cordova', 'rio-linda', 'rocklin', 'roseville', 'sacramento', 'other',
-] as const;
 
 export type Service = (typeof SERVICES)[number];
 export type InquiryService = (typeof INQUIRY_SERVICES)[number];
-export type ErrorCode = 'required' | 'phone' | 'email' | 'date' | 'signers' | 'zip';
+export type ErrorCode = 'required' | 'phone' | 'email' | 'zip' | 'name' | 'consent';
 
 export type RequestInput = {
   service: Service;
   locale: (typeof LANGS)[number];
   key: string; // idempotency key (UUID), generated once per draft in the browser
-  // notary (always mobile)
-  city?: (typeof CITY_SLUGS)[number] | '';
-  zip?: string; // for the travel quote
-  signers?: number;
-  document?: string;
-  date?: string; // YYYY-MM-DD
-  time?: (typeof TIMES)[number];
+  // notary (always mobile): one short step
+  zip?: string; // 5 digits, for the travel quote
+  need?: string; // what to notarize, a short phrase
+  consent?: boolean; // agreed to be contacted and to the Terms and Privacy Policy
   // lda, apostille, translation
   docType?: string;
   description?: string;
@@ -41,15 +33,36 @@ export type RequestInput = {
   source?: string;
 };
 
-export const LIMITS = { name: 80, phone: 30, email: 120, document: 120, docType: 120, description: 1200, notes: 1200 } as const;
+export const LIMITS = { name: 80, phone: 30, email: 120, need: 120, docType: 120, description: 1200, notes: 1200 } as const;
+
+/** Letters (any script), spaces, hyphens and apostrophes; at least one letter. */
+const NAME = /^(?=.*\p{L})[\p{L}\p{M} '’.-]+$/u;
+/** Keeps only what a name can contain (used while typing). */
+export const sanitizeName = (v: string) => v.replace(/[^\p{L}\p{M} '’.-]/gu, '').slice(0, LIMITS.name);
+/** A U.S. number: 10 digits, a leading country code 1 dropped; area code and exchange cannot start with 0 or 1. */
+export function phoneDigits(v: string): string | null {
+  let d = v.replace(/\D/g, '');
+  if (d.length === 11 && d.startsWith('1')) d = d.slice(1);
+  return /^[2-9]\d{2}[2-9]\d{6}$/.test(d) ? d : null;
+}
+/** "(916) 555-0100", progressively while typing. */
+export function formatPhone(digits: string) {
+  const d = digits.slice(0, 10);
+  if (d.length === 0) return '';
+  if (d.length < 4) return `(${d}`;
+  if (d.length < 7) return `(${d.slice(0, 3)}) ${d.slice(3)}`;
+  return `(${d.slice(0, 3)}) ${d.slice(3, 6)}-${d.slice(6)}`;
+}
+/** Greater Sacramento ZIPs start with 956–958; others are accepted but get a note. */
+export const zipInArea = (zip: string) => /^95[678]\d{2}$/.test(zip);
 
 const pick = <T extends readonly string[]>(list: T, v: unknown, fallback?: T[number]) =>
   (typeof v === 'string' && (list as readonly string[]).includes(v) ? v : fallback) as T[number] | undefined;
 const text = (v: unknown, max: number) => (typeof v === 'string' ? v.replace(/\s+/g, ' ').trim().slice(0, max) : '');
 const longText = (v: unknown, max: number) => (typeof v === 'string' ? v.replace(/\r\n?/g, '\n').trim().slice(0, max) : '');
 
-/** Which fields belong to which step of the notary form (for per-step validation in the browser). */
-export const NOTARY_STEPS: (keyof RequestInput)[][] = [['city', 'zip', 'signers', 'document'], ['date', 'time', 'lang'], ['name', 'phone', 'email', 'notes']];
+/** The notary form's fields in screen order (the first invalid one gets focus). */
+export const NOTARY_FIELDS = ['name', 'need', 'zip', 'phone', 'consent'] as const;
 
 /**
  * Normalise and validate untrusted input. `today` is YYYY-MM-DD in the business time zone.
@@ -70,23 +83,19 @@ export function validateRequest(raw: Record<string, unknown>, today: string): { 
   };
   const errors: Partial<Record<keyof RequestInput, ErrorCode>> = {};
   if (!value.name) errors.name = 'required';
-  const digits = value.phone.replace(/\D/g, '');
+  else if (!NAME.test(value.name)) errors.name = 'name';
   if (!value.phone) errors.phone = 'required';
-  else if (digits.length < 10 || digits.length > 15) errors.phone = 'phone';
+  else if (!phoneDigits(value.phone)) errors.phone = 'phone';
   if (value.email && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(value.email)) errors.email = 'email';
 
   if (service === 'notary') {
-    value.city = pick(CITY_SLUGS, raw['city']) ?? '';
     value.zip = text(raw['zip'], 10);
-    value.signers = Number.parseInt(String(raw['signers'] ?? '1'), 10);
-    value.document = text(raw['document'], LIMITS.document);
-    value.date = text(raw['date'], 10);
-    value.time = pick(TIMES, raw['time'], 'any');
-    if (!value.city) errors.city = 'required';
-    if (value.zip && !/^\d{5}(-\d{4})?$/.test(value.zip)) errors.zip = 'zip';
-    if (!Number.isInteger(value.signers) || value.signers < 1 || value.signers > 20) errors.signers = 'signers';
-    if (!value.date) errors.date = 'required';
-    else if (!/^\d{4}-\d{2}-\d{2}$/.test(value.date) || value.date < today) errors.date = 'date';
+    value.need = text(raw['need'], LIMITS.need);
+    value.consent = raw['consent'] === true || raw['consent'] === 'on' || raw['consent'] === 'true';
+    if (!value.need) errors.need = 'required';
+    if (!value.zip) errors.zip = 'required';
+    else if (!/^\d{5}$/.test(value.zip)) errors.zip = 'zip';
+    if (!value.consent) errors.consent = 'consent';
   } else {
     value.docType = text(raw['docType'], LIMITS.docType);
     value.description = longText(raw['description'], LIMITS.description);

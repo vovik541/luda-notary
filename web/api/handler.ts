@@ -11,7 +11,7 @@
 // Idempotency is durable and needs no storage of ours: the form's key is sent to Resend as Idempotency-Key, and
 // Resend keeps it for 24 h (same key + same email → original result, no second send; still running → 409).
 // Function memory is never relied on. Without Resend secrets the API runs in dry-run mode: it validates, sends nothing.
-import { type RequestInput, todayInCalifornia, validateRequest } from '../src/app/shared/request-schema';
+import { type RequestInput, todayInCalifornia, validateRequest, zipInArea } from '../src/app/shared/request-schema';
 import { describeSource, handleAdmin } from './links';
 
 export interface Env {
@@ -169,11 +169,6 @@ async function verifyTurnstile(secret: string, token: unknown, ip: string, idemp
 }
 
 // ---------- Resend ----------
-const CITY_NAMES: Record<string, string> = {
-  antelope: 'Antelope', 'arden-arcade': 'Arden-Arcade', auburn: 'Auburn', carmichael: 'Carmichael', 'citrus-heights': 'Citrus Heights',
-  'elk-grove': 'Elk Grove', 'fair-oaks': 'Fair Oaks', folsom: 'Folsom', lincoln: 'Lincoln', loomis: 'Loomis', 'north-highlands': 'North Highlands',
-  orangevale: 'Orangevale', 'rancho-cordova': 'Rancho Cordova', 'rio-linda': 'Rio Linda', rocklin: 'Rocklin', roseville: 'Roseville', sacramento: 'Sacramento', other: 'Other / not sure',
-};
 const LANG_NAMES: Record<string, string> = { en: 'English', uk: 'Ukrainian', ru: 'Russian' };
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
 
@@ -185,17 +180,20 @@ const INQUIRY_LABELS: Record<string, [tag: string, service: string, fallback: st
 
 export function buildEmail(v: RequestInput, unverified: boolean) {
   const flag = unverified ? ' · unverified' : '';
-  const city = CITY_NAMES[v.city ?? ''] ?? '—';
   let subject: string, rows: [string, string][];
   if (v.service === 'notary') {
-    subject = `[Notary] ${city}${v.zip ? ` ${v.zip}` : ''} · ${v.date} ${v.time} · ${v.signers} signer${v.signers === 1 ? '' : 's'}${flag}`;
-    rows = [['Service', 'Mobile notary'], ['City', city], ['ZIP (travel quote)', v.zip || '—'], ['Signers', String(v.signers)], ['Document', v.document || '—'], ['Preferred date', `${v.date}, ${v.time}`]];
+    const area = v.zip && zipInArea(v.zip) ? '' : ' (outside 956–958, check distance)';
+    subject = `[Notary] ${v.need} · ZIP ${v.zip} · ${v.name}${flag}`;
+    rows = [['Service', 'Mobile notary'], ['Needs', v.need || '—'], ['ZIP (travel quote)', `${v.zip || '—'}${area}`]];
   } else {
     const [tag, service, fallback] = INQUIRY_LABELS[v.service];
     subject = `${tag} ${v.docType || fallback} · ${v.name}${flag}`;
     rows = [['Service', service], ['Document', v.docType || '—'], ['Needs help with', v.description || '—'], ['Preferred contact', v.contactPref ?? '—']];
   }
-  rows.push(['Name', v.name], ['Phone', v.phone], ['Email', v.email || '—'], ['Language', LANG_NAMES[v.lang ?? 'en']], ['Page language', LANG_NAMES[v.locale]], ['Notes', v.notes || '—']);
+  rows.push(['Name', v.name], ['Phone', v.phone]);
+  if (v.service !== 'notary') rows.push(['Email', v.email || '—'], ['Language', LANG_NAMES[v.lang ?? 'en']], ['Notes', v.notes || '—']);
+  rows.push(['Page language', LANG_NAMES[v.locale]]);
+  if (v.service === 'notary') rows.push(['Agreed to Terms and Privacy Policy', v.consent ? 'yes' : 'no']);
   if (v.source) rows.push(['Came from', v.source]);
   const tel = v.phone.replace(/[^\d+]/g, '');
   const text = `${rows.map(([k, val]) => `${k}: ${val}`).join('\n')}\n\nCall: tel:${tel}\nText: sms:${tel}\n${unverified ? '\nSent without JavaScript: anti-spam checks were limited.\n' : ''}`;
