@@ -60,18 +60,19 @@ Run `npx wrangler pages project create liudmyla-petruk-notary --production-branc
 
 ### Short links and the admin page (`/go/…`, `/admin/`)
 
-Liudmyla creates links such as `/go/ig-post-24` on `/admin/`. Each opens a page of the site with UTM tags and adds one click to that source. The source is also included in form emails ("Came from"). Bots, link previews, prefetches and HEAD requests are not counted. No IP addresses or cookies are stored. Code: `api/links.ts`, `functions/go/[slug].ts`, `public/admin/`.
+Liudmyla creates links such as `/go/ig-post-24` on `/admin/`. Each adds one click to that source and opens a page of the site with `?via=<slug>`. The site reads `via`, removes it from the address bar and keeps it in `sessionStorage` for that tab (`captureVia` in `src/app/shared/request-client.ts`). It survives moving between pages and is gone when the tab closes. A request then includes the source in the email ("Came from: instagram / post / 24"). There are never two identical links (same channel, type, label and page): the API answers 409 `duplicate` with the existing slug, and migration `0002` adds a unique index. Bots, link previews, prefetches and HEAD requests are not counted. No IP addresses or cookies are stored. Code: `api/links.ts`, `api/auth.ts`, `functions/go/[slug].ts`, `public/admin/`.
 
 **Do steps 1–2 before deploying.** `wrangler.jsonc` binds the database, and a deploy with the placeholder id fails.
 
 1. **Database:** run `npx wrangler d1 create liudmyla-links`, put the printed `database_id` into `wrangler.jsonc` (`d1_databases`), then run `npm run db:migrate`.
 2. **Pages binding (Git builds):** Settings → Bindings → add D1 database, variable `DB`, database `liudmyla-links`, for Production and Preview.
-3. **Cloudflare Access** (Zero Trust → Access → Applications → Self-hosted):
-   - **Domains:** two paths on the custom domain, `/admin` and `/api/admin`. Add the same two paths on `liudmyla-petruk-notary.pages.dev` too.
-   - **Policy:** Allow, Emails: Liudmyla's address (and yours). The login method is a one-time PIN by email.
-   - **Variables:** copy the application's **AUD tag** into a variable named `ACCESS_AUD`, and set `ACCESS_TEAM_DOMAIN` to `https://<team>.cloudflareaccess.com`.
-   - **Fails closed:** the API checks Access's signed token itself. Without these variables, or without a valid token, it answers 403.
-4. **Local:** run `npm run db:migrate:local` once. `.dev.vars` (git-ignored) contains `ADMIN_DEV_BYPASS="true"`, so `/admin/` works on localhost without Access. The bypass never applies to requests that came through Cloudflare (a tunnel, for example).
+3. **Sign-in:** add the secret `ADMIN_INITIAL_PASSWORD` (Settings → Variables and Secrets, or `npx wrangler pages secret put ADMIN_INITIAL_PASSWORD`). The username is `liudmyla`; to change it, set the variable `ADMIN_USERNAME`.
+   - The first successful sign-in stores the password in D1 as a PBKDF2 hash. After that the secret is no longer used, and Liudmyla changes the password on `/admin/` ("Change password"). A change signs out her other devices.
+   - The session is an HttpOnly, SameSite=Strict cookie limited to `/api/admin`, valid 30 days. The public site still sets no cookies.
+   - After 10 wrong attempts in a row, sign-in is locked for 15 minutes.
+   - **Forgot password:** the button on the sign-in screen emails a new random password to `ADMIN_EMAIL` (a variable; `RESEND_TO_EMAIL` when unset), through the same Resend secrets as the form. It works for one hour next to the current password and becomes the password when used, so a stranger pressing the button changes nothing. At most one email per 10 minutes. Without Resend it sends nothing (on localhost the new password is printed in the dev-server log).
+   - **Last resort** (no email access): run `npx wrangler d1 execute liudmyla-links --remote --command "DELETE FROM admin"`. The `ADMIN_INITIAL_PASSWORD` secret then works again; set a new one first if the old one is not known.
+4. **Local:** run `npm run db:migrate:local` once. `.dev.vars` (git-ignored) holds the local `ADMIN_INITIAL_PASSWORD`; the username is `liudmyla`.
 
 ### Launch switch (draft → production)
 
@@ -112,5 +113,6 @@ Change three things together:
 | `RESEND_API_KEY`, `RESEND_FROM_EMAIL`, `RESEND_TO_EMAIL` | Sending email. `RESEND_FROM_EMAIL` must be on a domain verified in Resend. Without them the API runs in dry-run mode in the draft, and refuses requests in production |
 | `TURNSTILE_SECRET_KEY` | Server-side Turnstile check. Required in production |
 | `FORM_SECRET` | Signing the time-trap token (any long random string). Required in production |
+| `ADMIN_INITIAL_PASSWORD` | The admin password until Liudmyla changes it on `/admin/` (see "Short links and the admin page") |
 
 For local runs, put secrets in `web/.dev.vars` (git-ignored).

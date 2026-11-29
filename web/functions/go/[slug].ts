@@ -1,4 +1,4 @@
-// Short links: /go/{slug} → counts one click and redirects to a page of this site with UTM tags (api/links.ts).
+// Short links: /go/{slug} → counts one click and redirects to a page of this site with ?via=<slug> (api/links.ts).
 import type { Env } from '../../api/handler';
 import { handleGo } from '../../api/links';
 

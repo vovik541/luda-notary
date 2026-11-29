@@ -12,11 +12,22 @@ declare global {
   interface Window { turnstile?: { render(el: HTMLElement, o: Record<string, unknown>): string; reset(id?: string): void } }
 }
 
-/** Where the visitor came from, read from this page's own UTM tags (set by a short link). Nothing is stored. */
-const source = () => {
-  const q = new URLSearchParams(location.search);
-  return ['utm_source', 'utm_medium', 'utm_campaign'].map((k) => q.get(k)?.trim()).filter(Boolean).join(' / ').slice(0, 120);
-};
+/**
+ * The short link the visitor came through (`?via=ig-post-24`, added by /go/…). Read on arrival, removed from the address bar
+ * (so a shared URL carries no source) and kept in sessionStorage: this tab only, gone when the tab closes, never sent anywhere
+ * except with a request the visitor submits. Only the link's short name is kept.
+ */
+const VIA_KEY = 'via';
+const VIA = /^[a-z0-9][a-z0-9-]{0,39}$/;
+export function captureVia() {
+  const url = new URL(location.href);
+  if (!url.searchParams.has('via')) return;
+  const v = url.searchParams.get('via')?.trim().toLowerCase() ?? '';
+  if (VIA.test(v)) { try { sessionStorage.setItem(VIA_KEY, v); } catch { /* storage blocked: no source */ } }
+  url.searchParams.delete('via');
+  history.replaceState(history.state, '', `${url.pathname}${url.search}${url.hash}`);
+}
+const via = () => { try { const v = sessionStorage.getItem(VIA_KEY) ?? ''; return VIA.test(v) ? v : ''; } catch { return ''; } };
 
 /** Talks to the API Worker. The same idempotency key is reused on every retry of one request. */
 @Injectable({ providedIn: 'root' })
@@ -32,7 +43,7 @@ export class RequestClient {
   async send(input: RequestInput, turnstile: string | null): Promise<SendResult> {
     this.warmUp();
     const t = await this.token;
-    const body = JSON.stringify({ ...input, source: source(), t, turnstile, company: '' });
+    const body = JSON.stringify({ ...input, source: via(), t, turnstile, company: '' });
     for (let attempt = 0; attempt < 3; attempt++) {
       let res: Response;
       try {

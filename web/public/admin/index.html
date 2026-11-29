@@ -12,92 +12,153 @@
 <body>
   <header class="bar">
     <div class="wrap bar-row">
-      <p class="brand">Liudmyla Petruk <span>Короткі посилання</span></p>
-      <a href="/cdn-cgi/access/logout" class="quiet" id="logout">Вийти</a>
+      <p class="brand">Liudmyla Petruk <span data-i18n="brand">Короткі посилання</span></p>
+      <div class="bar-end">
+        <div class="lang" role="group" aria-label="Мова / Language">
+          <button type="button" data-lang="uk" lang="uk">УКР</button>
+          <button type="button" data-lang="en" lang="en">EN</button>
+        </div>
+        <button type="button" class="quiet linkish" id="logout" data-i18n="logout" hidden>Вийти</button>
+      </div>
     </div>
   </header>
 
   <main class="wrap">
     <p class="alert" id="alert" hidden></p>
 
+    <section class="panel login" id="login-view" hidden>
+      <h1 data-i18n="signIn">Вхід</h1>
+      <form id="login" class="stack" novalidate>
+        <div class="field"><label for="l-user" data-i18n="username">Логін</label><input id="l-user" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" required></div>
+        <div class="field"><label for="l-pass" data-i18n="password">Пароль</label><input id="l-pass" name="password" type="password" autocomplete="current-password" required></div>
+        <button type="submit" class="btn" data-i18n="signInBtn">Увійти</button>
+        <p class="form-msg" id="login-msg" role="status"></p>
+      </form>
+      <button type="button" class="quiet linkish" id="forgot" data-i18n="forgot">Забули пароль?</button>
+    </section>
+
+    <div id="app" hidden>
+
     <section class="panel">
-      <h1>Статистика кліків</h1>
+      <h1 data-i18n="stats" id="stats-top">Статистика кліків</h1>
       <div class="filters">
-        <div class="chips" role="group" aria-label="Період">
-          <button type="button" data-days="7">7 днів</button>
-          <button type="button" data-days="30" aria-pressed="true">30 днів</button>
-          <button type="button" data-days="90">90 днів</button>
-          <button type="button" data-days="365">Рік</button>
+        <div class="chips" role="group" data-i18n-aria="period" aria-label="Період">
+          <button type="button" data-days="7" data-i18n="d7">7 днів</button>
+          <button type="button" data-days="30" data-i18n="d30" aria-pressed="true">30 днів</button>
+          <button type="button" data-days="90" data-i18n="d90">90 днів</button>
+          <button type="button" data-days="365" data-i18n="year">Рік</button>
         </div>
-        <label>Від <input type="date" id="from"></label>
-        <label>До <input type="date" id="to"></label>
-        <label>Канал <select id="channel"><option value="">усі</option></select></label>
+        <label><span data-i18n="from">Від</span> <input type="date" id="from"></label>
+        <label><span data-i18n="to">До</span> <input type="date" id="to"></label>
+        <label><span data-i18n="channel">Канал</span> <select id="channel"><option value="">усі</option></select></label>
+        <label><span data-i18n="kind">Тип</span> <select id="kind"><option value="">усі</option></select></label>
+        <label><span data-i18n="groupBy">Кольори графіка</span>
+          <select id="group">
+            <option value="channel" data-i18n="gChannel">за каналом</option>
+            <option value="kind" data-i18n="gKind">за типом</option>
+            <option value="link" data-i18n="gLink">за посиланням</option>
+          </select>
+        </label>
       </div>
 
+      <p class="focus" id="focus" hidden><span data-i18n="focusOn">Графік лише для посилання</span> <b id="focus-name"></b> <button type="button" class="mini" id="focus-clear" data-i18n="focusClear">Показати всі</button></p>
       <div class="totals" id="totals"></div>
-      <figure class="chart">
-        <svg id="chart" role="img" aria-label="Кліки по днях"></svg>
+      <figure class="chart" id="chart-box">
+        <svg id="chart" role="img" data-i18n-aria="chartAria" aria-label="Кліки по днях"></svg>
+        <div class="tip" id="tip" hidden></div>
         <figcaption id="chart-cap"></figcaption>
+        <ul class="legend" id="legend"></ul>
       </figure>
 
-      <h2>По каналах</h2>
-      <div class="table-wrap"><table id="by-channel"><thead><tr><th>Канал</th><th class="num">Кліки</th><th>Частка</th></tr></thead><tbody></tbody></table></div>
+      <h2 id="breakdown-title">По каналах</h2>
+      <div class="table-wrap"><table id="breakdown"><thead><tr><th id="breakdown-col">Канал</th><th class="num" data-i18n="clicks">Кліки</th><th data-i18n="share">Частка</th></tr></thead><tbody></tbody></table></div>
 
-      <h2>По посиланнях</h2>
+      <h2 data-i18n="byLink">По посиланнях</h2>
+      <div class="table-tools">
+        <label class="search"><span data-i18n="search">Пошук</span><input type="search" id="search" data-i18n-ph="searchPh" placeholder="instagram, 24, ig-post…" autocomplete="off"></label>
+        <div class="chips" role="group" id="status" data-i18n-aria="statusAria" aria-label="Які посилання показати">
+          <button type="button" data-status="active" aria-pressed="true" data-i18n="stActive">Активні</button>
+          <button type="button" data-status="archived" data-i18n="stArchived">Архів</button>
+          <button type="button" data-status="all" data-i18n="stAll">Усі</button>
+        </div>
+      </div>
       <div class="table-wrap">
         <table id="links">
-          <thead><tr><th>Джерело</th><th>Коротке посилання</th><th>Веде на</th><th class="num">За період</th><th class="num">Усього</th><th></th></tr></thead>
+          <thead><tr>
+            <th aria-sort="none"><button type="button" class="sort" data-sort="source" data-i18n="thSource">Джерело</button></th>
+            <th data-i18n="thShort">Коротке посилання</th>
+            <th data-i18n="thTarget">Веде на</th>
+            <th class="num" aria-sort="descending"><button type="button" class="sort" data-sort="period" data-i18n="thPeriod">За період</button></th>
+            <th class="num" aria-sort="none"><button type="button" class="sort" data-sort="total" data-i18n="thTotal">Усього</button></th>
+            <th aria-sort="none"><button type="button" class="sort" data-sort="created" data-i18n="thCreated">Створено</button></th>
+            <th></th>
+          </tr></thead>
           <tbody></tbody>
         </table>
       </div>
-      <label class="check"><input type="checkbox" id="show-archived"> Показати архівні</label>
+      <nav class="pager" id="pager" data-i18n-aria="pages" aria-label="Сторінки"></nav>
     </section>
 
     <section class="panel">
-      <h2>Нове посилання</h2>
-      <p class="hint">Наприклад: канал <b>instagram</b>, тип <b>post</b>, мітка <b>24</b>. Посилання можна вставляти в пост, сторіз чи шапку профілю; кожен перехід додає +1 до цього джерела.</p>
+      <h2 data-i18n="newLink">Нове посилання</h2>
+      <p class="hint" data-i18n-html="hint"></p>
       <form id="create" class="create" novalidate>
-        <label>Канал *<input name="channel" list="channels" required maxlength="30" placeholder="instagram" autocomplete="off"></label>
-        <label>Тип<input name="kind" list="kinds" maxlength="30" placeholder="post" autocomplete="off"></label>
-        <label>Мітка<input name="label" maxlength="40" placeholder="24" autocomplete="off"></label>
-        <label>Веде на
-          <select name="target" id="target">
+        <div class="field"><span class="lbl"><label for="f-channel" data-i18n="channelReq"></label><button type="button" class="help" aria-expanded="false" aria-controls="h-channel" data-i18n-aria="help" aria-label="Що це?">?</button></span><span class="help-text" id="h-channel" role="note" data-i18n="hChannel" hidden></span><input id="f-channel" name="channel" list="channels" required maxlength="30" placeholder="instagram" autocomplete="off"></div>
+        <div class="field"><span class="lbl"><label for="f-kind" data-i18n="kind"></label><button type="button" class="help" aria-expanded="false" aria-controls="h-kind" data-i18n-aria="help" aria-label="Що це?">?</button></span><span class="help-text" id="h-kind" role="note" data-i18n="hKind" hidden></span><input id="f-kind" name="kind" list="kinds" maxlength="30" placeholder="post" autocomplete="off"></div>
+        <div class="field"><span class="lbl"><label for="f-label" data-i18n="label"></label><button type="button" class="help" aria-expanded="false" aria-controls="h-label" data-i18n-aria="help" aria-label="Що це?">?</button></span><span class="help-text" id="h-label" role="note" data-i18n="hLabel" hidden></span><input id="f-label" name="label" maxlength="40" placeholder="24" autocomplete="off"></div>
+        <div class="field"><span class="lbl"><label for="f-target" data-i18n="thTarget"></label><button type="button" class="help" aria-expanded="false" aria-controls="h-target" data-i18n-aria="help" aria-label="Що це?">?</button></span><span class="help-text" id="h-target" role="note" data-i18n="hTarget" hidden></span>
+          <select name="target" id="f-target">
             <optgroup label="English">
-              <option value="/">Головна</option>
-              <option value="/#request">Головна → форма запиту</option>
-              <option value="/notary/">Мобільний нотаріус</option>
-              <option value="/apostille/">Апостиль</option>
-              <option value="/certified-translation/">Переклад</option>
-              <option value="/document-assistance/">Допомога з документами (LDA)</option>
-              <option value="/reviews/">Відгуки</option>
-              <option value="/about/">Про мене</option>
-              <option value="/contact/">Контакти</option>
+              <option value="/" data-i18n="pHome">Головна</option>
+              <option value="/#request" data-i18n="pHomeForm">Головна → форма запиту</option>
+              <option value="/notary/" data-i18n="pNotary">Мобільний нотаріус</option>
+              <option value="/apostille/" data-i18n="pApostille">Апостиль</option>
+              <option value="/certified-translation/" data-i18n="pTranslation">Переклад</option>
+              <option value="/document-assistance/" data-i18n="pLda">Допомога з документами (LDA)</option>
+              <option value="/reviews/" data-i18n="pReviews">Відгуки</option>
+              <option value="/about/" data-i18n="pAbout">Про мене</option>
+              <option value="/contact/" data-i18n="pContact">Контакти</option>
             </optgroup>
             <optgroup label="Українська">
-              <option value="/uk/">Головна (укр)</option>
-              <option value="/uk/#request">Форма запиту (укр)</option>
-              <option value="/uk/apostille/">Апостиль (укр)</option>
-              <option value="/uk/certified-translation/">Переклад (укр)</option>
+              <option value="/uk/" data-i18n="pHome">Головна</option>
+              <option value="/uk/#request" data-i18n="pForm">Форма запиту</option>
+              <option value="/uk/apostille/" data-i18n="pApostille">Апостиль</option>
+              <option value="/uk/certified-translation/" data-i18n="pTranslation">Переклад</option>
             </optgroup>
             <optgroup label="Русский">
-              <option value="/ru/">Головна (рус)</option>
-              <option value="/ru/#request">Форма запиту (рус)</option>
-              <option value="/ru/apostille/">Апостиль (рус)</option>
-              <option value="/ru/certified-translation/">Переклад (рус)</option>
+              <option value="/ru/" data-i18n="pHome">Головна</option>
+              <option value="/ru/#request" data-i18n="pForm">Форма запиту</option>
+              <option value="/ru/apostille/" data-i18n="pApostille">Апостиль</option>
+              <option value="/ru/certified-translation/" data-i18n="pTranslation">Переклад</option>
             </optgroup>
-            <option value="custom">Інша сторінка…</option>
+            <option value="custom" data-i18n="pCustom">Інша сторінка…</option>
           </select>
-        </label>
-        <label id="custom-wrap" hidden>Шлях сторінки<input name="custom" placeholder="/service-area/" autocomplete="off"></label>
-        <label>Своє коротке ім'я<input name="slug" maxlength="40" pattern="[a-z0-9][a-z0-9\-]*" placeholder="автоматично: ig-post-24" autocomplete="off"></label>
-        <button type="submit" class="btn">Створити посилання</button>
+        </div>
+        <div class="field" id="custom-wrap" hidden><span class="lbl"><label for="f-custom" data-i18n="customPath"></label><button type="button" class="help" aria-expanded="false" aria-controls="h-custom" data-i18n-aria="help" aria-label="Що це?">?</button></span><span class="help-text" id="h-custom" role="note" data-i18n="hCustom" hidden></span><input id="f-custom" name="custom" placeholder="/service-area/" autocomplete="off"></div>
+        <div class="field"><span class="lbl"><label for="f-slug" data-i18n="slug"></label><button type="button" class="help" aria-expanded="false" aria-controls="h-slug" data-i18n-aria="help" aria-label="Що це?">?</button></span><span class="help-text" id="h-slug" role="note" data-i18n="hSlug" hidden></span><input id="f-slug" name="slug" maxlength="40" pattern="[a-z0-9][a-z0-9\-]*" data-i18n-ph="slugPh" placeholder="автоматично: ig-post-24" autocomplete="off"></div>
+        <button type="submit" class="btn" data-i18n="create">Створити посилання</button>
         <p class="form-msg" id="create-msg" role="status"></p>
       </form>
       <datalist id="channels"><option value="instagram"><option value="facebook"><option value="tiktok"><option value="google"><option value="whatsapp"><option value="telegram"><option value="flyer"><option value="business-card"></datalist>
       <datalist id="kinds"><option value="post"><option value="story"><option value="reel"><option value="bio"><option value="ad"><option value="profile"><option value="message"></datalist>
     </section>
 
-    <p class="foot">Рахуються переходи людей: попередні перегляди посилань (Instagram, Facebook, WhatsApp, Telegram) і роботи не рахуються. IP-адреси й кукі відвідувачів не зберігаються. Дні рахуються за часом Каліфорнії.</p>
+    <section class="panel">
+      <h2 data-i18n="pwTitle">Зміна пароля</h2>
+      <p class="hint" data-i18n="pwHint"></p>
+      <form id="password" class="stack" novalidate>
+        <input type="text" name="username" autocomplete="username" id="pw-user" hidden>
+        <div class="field"><label for="pw-cur" data-i18n="pwCurrent">Поточний пароль</label><input id="pw-cur" name="current" type="password" autocomplete="current-password" required></div>
+        <div class="field"><label for="pw-new" data-i18n="pwNew">Новий пароль</label><input id="pw-new" name="next" type="password" autocomplete="new-password" minlength="10" required></div>
+        <div class="field"><label for="pw-rep" data-i18n="pwRepeat">Новий пароль ще раз</label><input id="pw-rep" name="repeat" type="password" autocomplete="new-password" minlength="10" required></div>
+        <label class="check"><input type="checkbox" id="pw-show"> <span data-i18n="pwShow">Показати паролі</span></label>
+        <button type="submit" class="btn" data-i18n="pwSave">Змінити пароль</button>
+        <p class="form-msg" id="pw-msg" role="status"></p>
+      </form>
+    </section>
+
+    <p class="foot" data-i18n="foot"></p>
+    </div>
   </main>
 </body>
 </html>

@@ -1,15 +1,17 @@
 // Short links with click counts, stored in Cloudflare D1 (binding DB, schema in migrations/).
 //
-// GET  /go/{slug}                 count one click (not for bots, previews or HEAD) and 302 to the link's page + UTM tags
+// GET  /go/{slug}                 count one click (not for bots, previews or HEAD) and 302 to the link's page with ?via=<slug>
 // GET  /api/admin/links?from&to   all links with clicks in the range, clicks per day, per channel   (admin)
-// POST /api/admin/links           create a link {channel, kind, label, target, slug?}                (admin)
+// POST /api/admin/links           create a link {channel, kind, label, target, slug?}; 409 duplicate if the same link exists (admin)
 // POST /api/admin/links/{id}      {archived: boolean}                                                (admin)
+// POST /api/admin/links/{id}/delete  delete an archived link and all its clicks                       (admin)
 //
-// Admin calls are only answered behind Cloudflare Access: the request must carry Access's signed JWT for this
-// application (ACCESS_TEAM_DOMAIN + ACCESS_AUD), checked here as well, so a missing Access rule fails closed.
-// On localhost, ADMIN_DEV_BYPASS="true" in .dev.vars skips Access for development.
+// POST /api/admin/login | logout | forgot   sign in / out / email a new password (api/auth.ts);  GET /api/admin/me;  POST /api/admin/password {current, next}
+//
+// Admin calls need the signed session cookie from api/auth.ts; every POST must also come from this origin.
 // No personal data is stored: no IP address, no cookie, no visitor id. A click is a time, a day, a country, a device class.
 import type { Env } from './handler';
+import { changePassword, forgot, login, logout, signedIn } from './auth';
 import { todayInCalifornia } from '../src/app/shared/request-schema';
 
 const HEADERS = { 'cache-control': 'no-store', 'x-content-type-options': 'nosniff', 'x-robots-tag': 'noindex, nofollow', 'referrer-policy': 'strict-origin-when-cross-origin' };
@@ -39,32 +41,57 @@ export async function handleGo(request: Request, env: Env, slug: string, waitUnt
       .bind(link.id, Date.now(), todayInCalifornia(), String(cf?.country ?? '').slice(0, 2), device).run()
       .catch((e) => console.error(JSON.stringify({ event: 'click_failed', error: String(e).slice(0, 200) }))));
   }
-  return new Response(null, { status: 302, headers: { location: destination(url.origin, link), ...HEADERS } });
+  return new Response(null, { status: 302, headers: { location: destination(url.origin, link, slug), ...HEADERS } });
 }
 
-/** The page the link opens, with UTM tags so the source also shows up in the form request and in any analytics. */
-export function destination(origin: string, l: { channel: string; kind: string; label: string; target: string }) {
+/**
+ * The page the link opens, with only `?via=<slug>` added. The site reads it, keeps it in memory for the form and removes it
+ * from the address bar, so a visitor who shares the page does not pass the source on.
+ */
+export function destination(origin: string, l: { target: string }, slug: string) {
   const [path, hash] = l.target.split('#');
-  const q = new URLSearchParams({ utm_source: l.channel });
-  if (l.kind) q.set('utm_medium', l.kind);
-  if (l.label) q.set('utm_campaign', l.label);
-  return `${origin}${path || '/'}?${q}${hash ? `#${hash}` : ''}`;
+  return `${origin}${path || '/'}?via=${encodeURIComponent(slug)}${hash ? `#${hash}` : ''}`;
+}
+
+/** "instagram / post / 24 (/go/ig-post-24)" for a form email; the slug alone if the link is unknown or there is no database. */
+export async function describeSource(env: Env, slug: string): Promise<string> {
+  slug = slug.toLowerCase();
+  if (!SLUG.test(slug)) return '';
+  const l = env.DB ? await env.DB.prepare('SELECT channel, kind, label FROM links WHERE slug = ?').bind(slug).first<{ channel: string; kind: string; label: string }>().catch(() => null) : null;
+  return l ? `${[l.channel, l.kind, l.label].filter(Boolean).join(' / ')} (/go/${slug})` : `/go/${slug}`;
 }
 
 // ---------- Admin API ----------
 export async function handleAdmin(request: Request, env: Env): Promise<Response> {
   const url = new URL(request.url);
-  if (!(await isAdmin(request, env))) return json(403, { error: 'forbidden' });
-  if (!env.DB) return json(503, { error: 'no_database' });
   if (request.method === 'POST') {
     const origin = request.headers.get('origin');
     if (!origin || origin !== url.origin) return json(403, { error: 'origin' });
   }
   const body = request.method === 'POST' ? ((await request.json().catch(() => null)) as Record<string, unknown> | null) : null;
   if (request.method === 'POST' && (!body || typeof body !== 'object')) return json(400, { error: 'body' });
+  if (!env.DB) return json(503, { error: 'no_database' });
+
+  if (url.pathname === '/api/admin/login' && request.method === 'POST') return login(env.DB, env, url, body!);
+  if (url.pathname === '/api/admin/logout' && request.method === 'POST') return logout(url);
+  if (url.pathname === '/api/admin/forgot' && request.method === 'POST') return forgot(env.DB, env, url);
+  const user = await signedIn(request, env.DB);
+  if (!user) return json(401, { error: 'signed_out' });
+  if (url.pathname === '/api/admin/me' && request.method === 'GET') return json(200, { username: user });
+  if (url.pathname === '/api/admin/password' && request.method === 'POST') return changePassword(env.DB, url, body!);
 
   if (url.pathname === '/api/admin/links' && request.method === 'GET') return listLinks(env.DB, url);
   if (url.pathname === '/api/admin/links' && request.method === 'POST') return createLink(env.DB, body!);
+  // Delete a link with all its clicks; only an archived link, so nothing in use disappears by one wrong click.
+  const del = url.pathname.match(/^\/api\/admin\/links\/(\d+)\/delete$/);
+  if (del && request.method === 'POST') {
+    const id = Number(del[1]);
+    const row = await env.DB.prepare('SELECT archived FROM links WHERE id = ?').bind(id).first<{ archived: number }>();
+    if (!row) return json(404, { error: 'not_found' });
+    if (!row.archived) return json(409, { error: 'not_archived' });
+    await env.DB.batch([env.DB.prepare('DELETE FROM clicks WHERE link_id = ?').bind(id), env.DB.prepare('DELETE FROM links WHERE id = ?').bind(id)]);
+    return json(200, { ok: true });
+  }
   const m = url.pathname.match(/^\/api\/admin\/links\/(\d+)$/);
   if (m && request.method === 'POST') {
     await env.DB.prepare('UPDATE links SET archived = ? WHERE id = ?').bind(body!['archived'] ? 1 : 0, Number(m[1])).run();
@@ -96,6 +123,10 @@ async function createLink(db: D1Database, b: Record<string, unknown>) {
   const target = typeof b['target'] === 'string' && TARGET.test(b['target']) ? b['target'] : '';
   if (!channel) return json(400, { error: 'channel' });
   if (!target) return json(400, { error: 'target' });
+  // No two links with the same channel, type, label and page: the existing one is returned instead (also enforced by a unique index).
+  const findSame = () => db.prepare('SELECT slug, archived FROM links WHERE channel = ? AND kind = ? AND label = ? AND target = ?').bind(channel, kind, label, target).first<{ slug: string; archived: number }>();
+  const same = await findSame();
+  if (same) return json(409, { error: 'duplicate', slug: same.slug, archived: !!same.archived });
   const ascii = (s: string) => s.normalize('NFKD').replace(/[^a-z0-9-]/g, '');
   let slug = typeof b['slug'] === 'string' && b['slug'].trim() ? b['slug'].trim().toLowerCase() : '';
   if (slug && !SLUG.test(slug)) return json(400, { error: 'slug' });
@@ -111,7 +142,9 @@ async function createLink(db: D1Database, b: Record<string, unknown>) {
       .bind(slug, channel, kind, label, target, Date.now()).first<{ id: number; slug: string }>();
     return json(201, row);
   } catch (e) {
-    return /UNIQUE/i.test(String(e)) ? json(409, { error: 'slug_taken' }) : json(500, { error: 'db' });
+    if (!/UNIQUE/i.test(String(e))) return json(500, { error: 'db' });
+    const dup = await findSame().catch(() => null); // created at the same moment from another tab
+    return dup ? json(409, { error: 'duplicate', slug: dup.slug, archived: !!dup.archived }) : json(409, { error: 'slug_taken' });
   }
 }
 
@@ -119,40 +152,4 @@ function shiftDay(day: string, n: number) {
   const d = new Date(`${day}T12:00:00Z`);
   d.setUTCDate(d.getUTCDate() + n);
   return d.toISOString().slice(0, 10);
-}
-
-// ---------- Cloudflare Access ----------
-let certs: { at: number; keys: (JsonWebKey & { kid?: string })[] } | null = null; // cache only; refetched hourly
-
-async function isAdmin(request: Request, env: Env) {
-  const url = new URL(request.url);
-  const local = ['localhost', '127.0.0.1'].includes(url.hostname) && !request.headers.get('cf-ray') && !request.headers.get('x-forwarded-for');
-  if (env.ADMIN_DEV_BYPASS === 'true' && local) return true;
-  const token = request.headers.get('cf-access-jwt-assertion');
-  if (!token || !env.ACCESS_TEAM_DOMAIN || !env.ACCESS_AUD) return false;
-  try {
-    const team = env.ACCESS_TEAM_DOMAIN.replace(/\/$/, '');
-    const [h, p, s] = token.split('.');
-    const dec = (x: string) => JSON.parse(new TextDecoder().decode(b64url(x)));
-    const header = dec(h) as { kid?: string; alg?: string };
-    const payload = dec(p) as { aud?: string | string[]; exp?: number; iss?: string };
-    if (header.alg !== 'RS256') return false;
-    if (!certs || Date.now() - certs.at > 3_600_000) {
-      const res = await fetch(`${team}/cdn-cgi/access/certs`);
-      certs = { at: Date.now(), keys: ((await res.json()) as { keys: (JsonWebKey & { kid?: string })[] }).keys };
-    }
-    const jwk = certs.keys.find((k) => k.kid === header.kid);
-    if (!jwk) return false;
-    const key = await crypto.subtle.importKey('jwk', jwk, { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' }, false, ['verify']);
-    const ok = await crypto.subtle.verify('RSASSA-PKCS1-v1_5', key, b64url(s), new TextEncoder().encode(`${h}.${p}`));
-    const aud = Array.isArray(payload.aud) ? payload.aud : [payload.aud];
-    return ok && aud.includes(env.ACCESS_AUD) && payload.iss === team && (payload.exp ?? 0) * 1000 > Date.now();
-  } catch {
-    return false;
-  }
-}
-
-function b64url(s: string) {
-  const bin = atob(s.replace(/-/g, '+').replace(/_/g, '/').padEnd(Math.ceil(s.length / 4) * 4, '='));
-  return Uint8Array.from(bin, (c) => c.charCodeAt(0));
 }

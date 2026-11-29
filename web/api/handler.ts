@@ -12,7 +12,7 @@
 // Resend keeps it for 24 h (same key + same email → original result, no second send; still running → 409).
 // Function memory is never relied on. Without Resend secrets the API runs in dry-run mode: it validates, sends nothing.
 import { type RequestInput, todayInCalifornia, validateRequest } from '../src/app/shared/request-schema';
-import { handleAdmin } from './links';
+import { describeSource, handleAdmin } from './links';
 
 export interface Env {
   SITE_ENV: 'preview' | 'production';
@@ -24,11 +24,11 @@ export interface Env {
   FORM_SECRET?: string;
   /** D1 database with the short links (wrangler.jsonc → d1_databases). */
   DB?: D1Database;
-  /** Cloudflare Access for /admin: team domain (https://<team>.cloudflareaccess.com) and the application's AUD tag. */
-  ACCESS_TEAM_DOMAIN?: string;
-  ACCESS_AUD?: string;
-  /** Local development only (.dev.vars): admin API without Access on localhost. */
-  ADMIN_DEV_BYPASS?: string;
+  /** Admin sign-in (api/auth.ts): username (default "liudmyla") and the password used until the first change on /admin/. */
+  ADMIN_USERNAME?: string;
+  ADMIN_INITIAL_PASSWORD?: string;
+  /** Where "Forgot password" sends a new password; RESEND_TO_EMAIL when unset. */
+  ADMIN_EMAIL?: string;
 }
 
 const MAX_BODY = 8 * 1024;
@@ -104,6 +104,7 @@ async function handleRequest(request: Request, env: Env): Promise<Response> {
   const { value, errors } = validateRequest({ ...raw, key }, todayInCalifornia());
   if (value.service === 'lda' && env.LDA_PUBLISHED !== 'true') return done(false, 404, { error: 'not_available' });
   if (Object.keys(errors).length) return isForm ? done(false, 400, {}) : json(400, { error: 'invalid', fields: errors });
+  if (value.source) value.source = await describeSource(env, value.source);
 
   // 7. Send; Resend's Idempotency-Key makes a double-click or a retry after a timeout safe
   const dryRun = !(env.RESEND_API_KEY && env.RESEND_FROM_EMAIL && env.RESEND_TO_EMAIL);

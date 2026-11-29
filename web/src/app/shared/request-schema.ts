@@ -37,7 +37,7 @@ export type RequestInput = {
   phone: string;
   email?: string;
   notes?: string;
-  /** Short-link source from the page's UTM tags, e.g. "instagram / post / 24" (no personal data). */
+  /** Slug of the short link the visitor came through (`?via=`), e.g. "ig-post-24"; the API turns it into "instagram / post / 24". */
   source?: string;
 };
 
@@ -66,7 +66,7 @@ export function validateRequest(raw: Record<string, unknown>, today: string): { 
     phone: text(raw['phone'], LIMITS.phone),
     email: text(raw['email'], LIMITS.email),
     notes: longText(raw['notes'], LIMITS.notes),
-    source: text(raw['source'], 120),
+    source: text(raw['source'], 40),
   };
   const errors: Partial<Record<keyof RequestInput, ErrorCode>> = {};
   if (!value.name) errors.name = 'required';
