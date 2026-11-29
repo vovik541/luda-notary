@@ -276,6 +276,30 @@ function render() {
     : `<tr><td colspan="7" class="empty">${q ? t('noMatch') : status === 'archived' ? t('noArchived') : t('noLinksCreate')}</td></tr>`;
 }
 
+/**
+ * A smooth SVG path through the points (monotone cubic, Fritsch–Carlson): the curve never overshoots a value, so it
+ * shows no peak that did not happen and never dips below zero.
+ */
+function smooth(p) {
+  const f = (v) => v.toFixed(1);
+  if (p.length < 3) return p.map(([px, py], i) => `${i ? 'L' : 'M'}${f(px)},${f(py)}`).join('');
+  const n = p.length, d = [], m = [];
+  for (let i = 0; i < n - 1; i++) d.push((p[i + 1][1] - p[i][1]) / (p[i + 1][0] - p[i][0]));
+  m[0] = d[0]; m[n - 1] = d[n - 2];
+  for (let i = 1; i < n - 1; i++) m[i] = d[i - 1] * d[i] <= 0 ? 0 : (d[i - 1] + d[i]) / 2;
+  for (let i = 0; i < n - 1; i++) {
+    if (d[i] === 0) { m[i] = 0; m[i + 1] = 0; continue; }
+    const a = m[i] / d[i], b = m[i + 1] / d[i], h = a * a + b * b;
+    if (h > 9) { const t = 3 / Math.sqrt(h); m[i] = t * a * d[i]; m[i + 1] = t * b * d[i]; }
+  }
+  let out = `M${f(p[0][0])},${f(p[0][1])}`;
+  for (let i = 0; i < n - 1; i++) {
+    const dx = (p[i + 1][0] - p[i][0]) / 3;
+    out += `C${f(p[i][0] + dx)},${f(p[i][1] + m[i] * dx)} ${f(p[i + 1][0] - dx)},${f(p[i + 1][1] - m[i + 1] * dx)} ${f(p[i + 1][0])},${f(p[i + 1][1])}`;
+  }
+  return out;
+}
+
 // ---------- chart: one line per source (channel, type or link), clicks per day; hover shows each line's value ----------
 function chart(series, order, colorFor, nameOf, weekly = false) {
   const svg = $('#chart'), W = svg.clientWidth || 800, H = 220, pad = { l: 30, r: 10, t: 12, b: 24 };
@@ -292,8 +316,8 @@ function chart(series, order, colorFor, nameOf, weekly = false) {
   out += `<line id="hover-col" class="hover-line" x1="0" x2="0" y1="${pad.t}" y2="${H - pad.b}" visibility="hidden"/>`;
   // the biggest source is drawn last, on top
   for (const k of [...order].reverse()) {
-    const pts = series.map((s, i) => `${x(i).toFixed(1)},${y(s.groups.get(k) ?? 0).toFixed(1)}`);
-    out += `<polyline class="line" points="${pts.join(' ')}" stroke="${colorFor(k)}"/>`;
+    const pts = series.map((s, i) => [x(i), y(s.groups.get(k) ?? 0)]);
+    out += `<path class="line" d="${smooth(pts)}" stroke="${colorFor(k)}"/>`;
     if (n <= 40) out += series.map((s, i) => (s.groups.get(k) ? `<circle class="pt" cx="${x(i)}" cy="${y(s.groups.get(k))}" r="2.5" fill="${colorFor(k)}"/>` : '')).join('');
   }
   out += '<g id="hover-dots"></g>';
