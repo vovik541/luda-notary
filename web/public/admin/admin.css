@@ -21,7 +21,8 @@ button, input, select { font: inherit; color: inherit; }
 
 .bar { border-bottom: 1px solid var(--line); background: #fff; }
 .bar-row { display: flex; align-items: center; justify-content: space-between; min-height: 60px; gap: 16px; }
-.brand { margin: 0; font: 500 18px var(--serif); }
+.brand { margin: 0; font: 500 18px var(--serif); color: var(--ink); text-decoration: none; }
+.brand:hover span { color: var(--navy); }
 .brand span { display: block; font: 13px var(--sans); color: var(--muted); }
 .quiet { color: var(--muted); font-size: 14px; }
 

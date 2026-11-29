@@ -506,6 +506,12 @@ document.addEventListener('DOMContentLoaded', () => {
     const m = $('#login-msg'); m.className = 'form-msg ok'; m.textContent = t('forgotSent');
     setTimeout(() => { e.target.disabled = false; }, 10000);
   });
+  // The name in the header signs out and opens the site's home page.
+  $('#home').addEventListener('click', async (e) => {
+    e.preventDefault();
+    await api('/api/admin/logout', { method: 'POST', body: '{}' }).catch(() => {});
+    location.href = '/';
+  });
   $('#logout').addEventListener('click', async () => {
     await api('/api/admin/logout', { method: 'POST', body: '{}' }).catch(() => {});
     data = null; showLogin();
