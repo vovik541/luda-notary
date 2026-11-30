@@ -111,10 +111,10 @@ for (const file of pages) {
 }
 if (env === 'production') {
   writeFileSync(join(out, 'robots.txt'), `User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /request/\nDisallow: /admin/\nDisallow: /go/\n\nSitemap: ${SITE_URL}/sitemap.xml\n`);
-  const today = new Date().toISOString().slice(0, 10);
+  // No <lastmod>: the build date would be stamped on every page at every deploy, and Google ignores lastmod it can't trust.
   writeFileSync(join(out, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${entries
     .sort((a, b) => a.url.localeCompare(b.url))
-    .map((e) => `  <url>\n    <loc>${e.url}</loc>\n    <lastmod>${today}</lastmod>\n${e.alternates.map(([l, h]) => `    <xhtml:link rel="alternate" hreflang="${l}" href="${h}"/>`).join('\n')}\n  </url>`)
+    .map((e) => `  <url>\n    <loc>${e.url}</loc>\n${e.alternates.map(([l, h]) => `    <xhtml:link rel="alternate" hreflang="${l}" href="${h}"/>`).join('\n')}\n  </url>`)
     .join('\n')}\n</urlset>\n`);
 } else {
   writeFileSync(join(out, 'robots.txt'), 'User-agent: *\nDisallow: /\n');

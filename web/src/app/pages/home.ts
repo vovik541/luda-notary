@@ -33,7 +33,10 @@ import { AreaMap } from '../shared/area-map';
             <span class="block" aria-hidden="true"></span>
             <span class="corner" aria-hidden="true"></span>
             <img class="cut" lpEnter="rise" [order]="1" src="/img/liudmyla-cutout-desk.webp" width="1089" height="1364" [alt]="t().hero.portraitAlt" fetchpriority="high">
-            <figcaption class="cred"><strong>{{ t().hero.cred[0] }}</strong><span>{{ t().hero.cred[1] }}</span><span>{{ t().hero.cred[2] }}</span></figcaption>
+            <figcaption class="cred" [class.cred-two]="lda">
+              <div><strong>{{ t().hero.cred[0] }}</strong><span>{{ t().hero.cred[1] }}</span><span>{{ t().hero.cred[2] }}</span></div>
+              @if (lda) { <div><strong>{{ t().hero.ldaCred[0] }}</strong><span>{{ t().hero.ldaCred[1] }}</span><span>{{ t().hero.ldaCred[2] }}</span></div> }
+            </figcaption>
           </figure>
         </div>
       </section>

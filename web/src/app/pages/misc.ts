@@ -3,9 +3,15 @@ import { ActivatedRoute } from '@angular/router';
 import { I18n } from '../core/i18n';
 import { Seo } from '../core/seo';
 import { SITE } from '../content/site';
+import type { LegalText } from '../content/en';
+
+/** Resolves legal text for this build: LDA-only text appears only while document assistance is published, otherwise its `else` variant (if any). */
+function keep(items: readonly LegalText[] | undefined): string[] {
+  return (items ?? []).flatMap((x) => (typeof x === 'string' ? [x] : LDA_PUBLISHED ? [x.lda] : x.else ? [x.else] : []));
+}
 
 /** Privacy, terms and the legal disclaimer (route data `kind`). Draft text pending legal review.
- *  Disclaimer sections marked `lda` appear only while document assistance is published. */
+ *  Sections marked `lda`, and LDA-only sentences, appear only while document assistance is published; terms are numbered after filtering. */
 @Component({
   selector: 'lp-legal',
   template: `
@@ -13,15 +19,19 @@ import { SITE } from '../content/site';
       <section class="page-head"><div class="wrap">
         <p class="crumb"><a [href]="i18n.href('/')">{{ t().common.home }}</a> / {{ title }}</p>
         <h1>{{ title }}</h1>
-        @if (kind !== 'disclaimer') { <p class="lede">{{ t().legal.updated }}</p> }
+        @if (kind === 'terms') { <p class="lede">{{ t().legal.termsUpdated }}</p> } @else if (kind === 'privacy') { <p class="lede">{{ t().legal.updated }}</p> }
       </div></section>
       <section><div class="wrap split">
         <div><span class="draft note-draft">{{ t().legal.reviewNote }}</span></div>
-        <div class="prose legal">@for (s of sections; track s.h) {
-          <h2>{{ s.h }}</h2>
-          @for (para of s.p; track $index) { <p>{{ para }}</p> }
-          @if (s.list) { <ul>@for (item of s.list; track $index) { <li>{{ item }}</li> }</ul> }
-        }</div>
+        <div class="prose legal">
+          @for (para of intro; track $index) { <p>{{ para }}</p> }
+          @for (s of sections; track s.h; let i = $index) {
+            <h2>@if (kind === 'terms') { {{ i + 1 }}. }{{ s.h }}</h2>
+            @for (para of s.p; track $index) { <p>{{ para }}</p> }
+            @if (s.list.length) { <ul>@for (item of s.list; track $index) { <li>{{ item }}</li> }</ul> }
+            @for (para of s.after; track $index) { <p>{{ para }}</p> }
+          }
+        </div>
       </div></section>
     </main>
   `,
@@ -32,7 +42,10 @@ export class LegalPage {
   protected readonly t = this.i18n.t;
   protected readonly kind = inject(ActivatedRoute).snapshot.data['kind'] as 'privacy' | 'terms' | 'disclaimer';
   protected readonly title = this.t().footer[this.kind];
-  protected readonly sections = this.t().legal[this.kind].filter((s) => LDA_PUBLISHED || !s.lda);
+  protected readonly intro = this.kind === 'terms' ? keep(this.t().legal.termsIntro) : [];
+  protected readonly sections = this.t().legal[this.kind]
+    .filter((s) => LDA_PUBLISHED || !s.lda)
+    .map((s) => ({ h: s.h, p: keep(s.p), list: keep(s.list), after: keep(s.after) }));
   constructor() {
     const m = this.t().meta[this.kind];
     inject(Seo).set({ title: m.title, description: m.description, path: `/${this.kind}/` });

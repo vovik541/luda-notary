@@ -25,6 +25,12 @@ import { InquiryForm } from '../shared/inquiry-form';
         <h2 id="apn-h">{{ p.noteH2 }}</h2>
         <p lpReveal>{{ p.note }}</p>
       </div></section>
+      <section class="fees" aria-labelledby="apfee-h"><div class="wrap fees-grid">
+        <h2 id="apfee-h">{{ p.feesH2 }}</h2>
+        <dl class="fee-list" lpReveal>@for (r of p.fees; track r.dt) { <div><dt>{{ r.dt }}</dt><dd>{{ r.dd }}</dd></div> }</dl>
+        <div class="fee-policy"><h3>{{ p.policyH2 }}</h3><ul>@for (item of p.policy; track $index) { <li class="small">{{ item }}</li> }</ul></div>
+        <div class="fee-policy"><h3>{{ t().fees.closeH }}</h3><p class="small">{{ t().fees.close }}</p></div>
+      </div></section>
       <section class="faq" aria-labelledby="apf-h"><div class="wrap">
         <h2 id="apf-h">{{ p.faqH2 }}</h2>
         @defer (on viewport; hydrate on viewport) { <lp-faq-chat [items]="p.faq" [note]="t().faq.headNote" /> } @placeholder { <div style="min-height: 440px"></div> }
@@ -44,7 +50,7 @@ export class ApostillePage {
   }
 }
 
-/** Certified translation assistance: arranged with professional translators; quote first. */
+/** Certified translation: by Liudmyla or a professional translator; fees and policy, quote first. */
 @Component({
   selector: 'lp-translation',
   imports: [Reveal, FaqChat, InquiryForm],
@@ -66,6 +72,12 @@ export class ApostillePage {
           <ol class="steps-list">@for (s of p.how; track s.t) { <li><strong>{{ s.t }}</strong><span>{{ s.d }}</span></li> }</ol>
           <p class="small">{{ p.note }}</p>
         </div>
+      </div></section>
+      <section class="fees" aria-labelledby="tfee-h"><div class="wrap fees-grid">
+        <h2 id="tfee-h">{{ p.feesH2 }}</h2>
+        <dl class="fee-list" lpReveal>@for (r of p.fees; track r.dt) { <div><dt>{{ r.dt }}</dt><dd>{{ r.dd }}</dd></div> }</dl>
+        <div class="fee-policy"><h3>{{ p.policyH2 }}</h3><ul>@for (item of p.policy; track $index) { <li class="small">{{ item }}</li> }</ul></div>
+        <div class="fee-policy"><h3>{{ t().fees.closeH }}</h3><p class="small">{{ t().fees.close }}</p></div>
       </div></section>
       <section class="faq" aria-labelledby="tq-h"><div class="wrap">
         <h2 id="tq-h">{{ p.faqH2 }}</h2>

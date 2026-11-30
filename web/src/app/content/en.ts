@@ -1,24 +1,26 @@
 // English copy. The structure of this object is the contract for uk.ts and ru.ts (type Dict):
 // a missing or extra key in a translation is a build error.
 // Source for facts and wording: the owner's brief (plan §15). Placeholders in {braces} are filled from SITE.
-/** A section of the privacy policy or terms: paragraphs, then an optional bulleted list. */
-export type LegalSection = { h: string; p: string[]; list?: string[]; lda?: boolean };
+/** Text in a legal page: a plain string, or a variant shown only while document assistance (LDA) is published, with an optional replacement otherwise. */
+export type LegalText = string | { lda: string; else?: string };
+/** A section of the privacy policy, terms or disclaimer: paragraphs, an optional bulleted list, then optional closing paragraphs. */
+export type LegalSection = { h: string; p: LegalText[]; list?: LegalText[]; after?: LegalText[]; lda?: boolean };
 
 export const en = {
   langName: 'English',
   meta: {
-    home: { title: 'Mobile Notary in Greater Sacramento · Liudmyla Petruk', description: 'Liudmyla Petruk, California Notary Public and Legal Document Assistant. Mobile notary visits across Greater Sacramento in English, Ukrainian and Russian.' },
-    notary: { title: 'Mobile notary in Greater Sacramento · Liudmyla Petruk', description: 'Acknowledgments, jurats, powers of attorney and deeds notarized at your home or office. Up to $15 per signature; travel fee confirmed before you book.' },
+    home: { title: "Mobile Notary in Greater Sacramento · Liudmyla Petruk", description: "Mobile notary across Greater Sacramento with Liudmyla Petruk, California Notary Public. Apostille help and certified translation. English, Ukrainian, Russian." },
+    notary: { title: "Notary at your home or office · Liudmyla Petruk", description: "Acknowledgments, jurats, powers of attorney and deeds notarized at your home or office. Up to $15 per signature; travel fee confirmed before you book." },
     lda: { title: 'Legal Document Assistant (LDA) · Liudmyla Petruk', description: 'Help completing the forms you choose, using your information and following your instructions. Registered in Sacramento County. Not an attorney.' },
-    apostille: { title: 'Apostille assistance · Liudmyla Petruk', description: 'Need to use a California document abroad? Liudmyla explains what to send, helps you submit it for an apostille, and confirms the cost and turnaround first.' },
-    translation: { title: 'Certified translation assistance · Liudmyla Petruk', description: 'Certified translations for USCIS, courts, schools and other institutions, arranged with professional translators. Ask in English, Ukrainian or Russian.' },
-    about: { title: 'About Liudmyla Petruk · Notary & Document Help', description: 'California Notary Public and registered Legal Document Assistant with a background in law and community work. English, Ukrainian and Russian.' },
-    contact: { title: 'Contact Liudmyla Petruk · Notary & Document Help', description: 'Call or text (916) 301-3829. Mobile notary visits across Greater Sacramento; document assistance by appointment in Sacramento.' },
+    apostille: { title: "Apostille assistance · Liudmyla Petruk", description: "Apostille help for California, federal and out-of-state documents. California apostille from $125 for the first document, $75 for each additional one." },
+    translation: { title: "Certified translation · Liudmyla Petruk", description: "Certified translation in English, Ukrainian and Russian with a signed Certificate of Translation Accuracy, from $35 per page. For USCIS, courts and schools." },
+    about: { title: "About Liudmyla Petruk · Sacramento Notary Public", description: "California Notary Public with a background in law and community work. Mobile notary, apostille help and certified translation in English, Ukrainian, Russian." },
+    contact: { title: "Contact Liudmyla Petruk · Mobile Notary Sacramento", description: "Call or text (916) 301-3829. Mobile notary visits across Greater Sacramento, apostille help and certified translation. Weekends by arrangement." },
     reviews: { title: 'Client reviews · Liudmyla Petruk, Notary Public', description: 'What clients say about Liudmyla Petruk: 5.0 on Google from 26 reviews, shown as written.' },
     area: { title: 'Service area: Greater Sacramento · Liudmyla Petruk', description: 'Mobile notary visits across Sacramento and Placer counties from Loomis, with the travel fee confirmed before you book.' },
     privacy: { title: 'Privacy policy · Liudmyla Petruk', description: 'What personal information this website and Liudmyla Petruk collect, why, who processes it, how long it is kept and how to ask for it to be deleted.' },
-    terms: { title: 'Terms of use · Liudmyla Petruk', description: 'Terms for using this website.' },
-    disclaimer: { title: 'Legal disclaimer · Liudmyla Petruk', description: 'Liudmyla Petruk is not an attorney and does not give legal advice. What a notary and a Legal Document Assistant can and cannot do.' },
+    terms: { title: "Terms and conditions · Liudmyla Petruk", description: "Terms and conditions for this website and for notary, apostille and translation services by Liudmyla Petruk." },
+    disclaimer: { title: "Legal disclaimer · Liudmyla Petruk", description: "Liudmyla Petruk is not an attorney and does not give legal advice. What a California notary can and cannot do, and when to see a licensed attorney." },
     sent: { title: 'Request sent · Liudmyla Petruk', description: 'Your request was sent.' },
     error: { title: 'Request not sent · Liudmyla Petruk', description: 'Your request could not be sent.' },
     notFound: { title: 'Page not found · Liudmyla Petruk', description: 'This page does not exist.' },
@@ -42,7 +44,6 @@ export const en = {
     showOriginal: 'Show original',
     hours: 'Mon–Fri 9 AM–6 PM',
     weekends: 'Weekends by arrangement',
-    barRequest: 'Request a visit',
     questions: 'Questions before you book? Call or text Liudmyla at',
   },
   nav: {
@@ -67,15 +68,16 @@ export const en = {
     ],
     note: 'Free to ask. Liudmyla confirms the time, place and fee before anything is booked.',
     portraitAlt: 'Liudmyla Petruk at her desk',
-    cred: ['California Notary Public', 'Commission No. 2538244', 'Expires November 6, 2029'],
+    cred: ['California Notary Public', 'Commission No. 2538244', 'Exp. 11/06/2029'],
+    ldaCred: ['Legal Document Assistant', 'Sacramento Co. Reg. No. 2026-004', 'Exp. 04/23/2028'],
   },
   services: {
     h2: 'How can I help?',
     items: {
       notary: { tag: 'Notary Public', t: 'Mobile notary', d: 'I meet you at your home, office or another agreed location. Send me your ZIP code, and I’ll confirm the travel fee before you book.', price: '$15 per signature (the California maximum) + travel fee' },
       lda: { tag: 'Legal Document Assistant', t: 'Legal document assistance', d: 'If you’re handling a legal matter on your own, I can help complete the forms you choose, using the information you provide and following your specific instructions. I’m not an attorney and can’t give legal advice.', price: 'Service fee stated in a written contract' },
-      apostille: { tag: 'Documents for use abroad', t: 'Apostille assistance', d: 'If you need to use a document abroad, I can help you submit it for an apostille. I’ll explain what to send and confirm the cost and estimated turnaround time.', price: 'Quote before you start' },
-      translation: { tag: 'With professional translators', t: 'Certified translation assistance', d: 'I work with professional translators to arrange certified translations of documents you plan to submit to USCIS, a court, a school or another institution.', price: 'Quote before you start' },
+      apostille: { tag: 'Documents for use abroad', t: 'Apostille assistance', d: 'Apostilles for birth and marriage certificates, powers of attorney, educational records, business documents and other documents you need to use abroad.', price: 'California apostille from $125' },
+      translation: { tag: 'English, Ukrainian, Russian', t: 'Certified translation', d: 'Certified translations with a signed Certificate of Translation Accuracy, for USCIS, a court, a school or another institution.', price: 'From $35 per page' },
     },
   },
   notary: {
@@ -137,7 +139,7 @@ export const en = {
       { dt: 'Payment', dd: 'Zelle or cash, at the appointment' },
     ],
     lda: { dt: 'Document assistance', dd: 'Service fee stated in a written contract, separate from notary fees' },
-    quotes: { dt: 'Apostille & translation', dd: 'Cost and estimated turnaround confirmed before you start' },
+    quotes: { dt: 'Apostille & translation', dd: 'California apostille from $125 per document; certified translation from $35 per page' },
     example: 'Example: one signature within 10 driving miles of Loomis is $15 + $40 travel = $55.',
     confirm: 'I’ll confirm the total before you book.',
     policyH: 'Travel fee policy',
@@ -146,6 +148,8 @@ export const en = {
       'Additional fees may apply for urgent, same-day, or after-hours appointments. Fees for visits to hospitals, nursing homes, and assisted living facilities are determined on a case-by-case basis.',
       'All applicable fees are disclosed and agreed upon in advance of the appointment.',
     ],
+    closeH: 'Transparent pricing. Professional service. No hidden fees.',
+    close: 'I am committed to providing reliable document services, clear communication, and transparent pricing. You will receive information about applicable requirements, estimated processing times, and all associated costs before services begin.',
   },
   about: {
     h2: 'Meet Liudmyla',
@@ -185,7 +189,7 @@ export const en = {
       { q: 'Can I text you first?', a: 'Of course. Text me at (916) 301-3829 with the service you need, your ZIP code and your preferred time.' },
     ],
     ldaItem: { q: 'Can you help prepare my documents?', a: 'That is a separate service, legal document assistance, with its own page, pricing and request form. It is not part of a notary appointment.' },
-    moreItem: { q: 'Do you help with apostilles or translations?', a: 'Yes. I can help you submit a document for an apostille, and I arrange certified translations with professional translators. I confirm the cost and turnaround first.' },
+    moreItem: { q: 'Do you help with apostilles or translations?', a: 'Yes. A California apostille starts at $125 for the first document, and certified translation at $35 per page. I confirm the cost and turnaround first.' },
   },
   request: {
     h2: 'Request a notary visit',
@@ -255,7 +259,7 @@ export const en = {
     },
     translation: {
       h2: 'Request a translation quote',
-      intro: 'Tell Liudmyla what needs translating and where it will be submitted. She confirms the cost and turnaround with the translator before anything starts.',
+      intro: 'Tell Liudmyla what needs translating and where it will be submitted. She confirms the cost and turnaround before anything starts.',
       docType: 'Document and languages',
       docTypePlaceholder: 'e.g. marriage certificate, Ukrainian → English',
       descriptionPlaceholder: 'Where it will be submitted (USCIS, court, school…), deadline if any',
@@ -327,7 +331,7 @@ export const en = {
   },
   apostillePage: {
     h1: 'Apostille assistance',
-    lede: 'If you need to use a document abroad, I can help you submit it for an apostille. I’ll explain what to send and confirm the cost and estimated turnaround time.',
+    lede: 'I provide apostille assistance for documents intended for international use, including birth and marriage certificates, powers of attorney, educational records, business documents, and other eligible documents.',
     whatH2: 'How I help',
     what: [
       { t: 'What to send', d: 'I explain what the document needs before it can be submitted.' },
@@ -342,24 +346,59 @@ export const en = {
       { q: 'How long does it take?', a: 'I confirm the estimated turnaround for your document before we start.' },
       { q: 'Can you notarize it too?', a: 'If the document needs a notarization first, I can do that as a California Notary Public, as a separate notary appointment.' },
     ],
+    feesH2: 'Service fees',
+    fees: [
+      { dt: 'Standard California apostille, first document', dd: '$125' },
+      { dt: 'Each additional document in the same order', dd: '$75' },
+      { dt: 'Expedited or same-day California apostille', dd: 'From $175' },
+      { dt: 'Federal apostille assistance', dd: 'Individual quote' },
+      { dt: 'Out-of-state apostille assistance', dd: 'Individual quote' },
+      { dt: 'Document pickup from an agreed location and delivery to you', dd: 'Additional fee based on travel distance' },
+      { dt: 'Domestic and international shipping', dd: 'Quoted separately' },
+    ],
+    policyH2: 'Pricing and service policy',
+    policy: [
+      'Standard California apostille pricing includes administrative processing, submission to the California Secretary of State, applicable government fees, special handling fees, and retrieval of apostilled documents.',
+      'Mobile document pickup from a mutually agreed location and delivery of apostilled documents to your designated location are available by prior arrangement and charged separately based on travel distance.',
+      'Notarization, translation, and shipping fees are charged separately, if required.',
+      'Pricing for federal and out-of-state apostille services is determined individually based on applicable government fees, processing requirements, turnaround time, and shipping costs.',
+      'Expedited and same-day services are subject to availability and document eligibility.',
+    ],
   },
   translationPage: {
-    h1: 'Certified translation assistance',
-    lede: 'I work with professional translators to arrange certified translations of documents you plan to submit to USCIS, a court, a school or another institution.',
+    h1: 'Certified translation',
+    lede: 'I offer certified document translation in English, Ukrainian, and Russian, accompanied by a signed Certificate of Translation Accuracy. Translations are available for personal, educational, immigration, business, and other official documents.',
     forH2: 'Where translations are used',
     for: ['USCIS', 'Courts', 'Schools and universities', 'Other institutions'],
     howH2: 'How it works',
     how: [
       { t: 'Send the document', d: 'Tell me what needs translating, the languages and where it will be submitted.' },
-      { t: 'Quote', d: 'I confirm the cost and estimated turnaround with the translator.' },
-      { t: 'Translation', d: 'A professional translator prepares the certified translation.' },
-      { t: 'Delivery', d: 'You receive the certified translation, ready to submit.' },
+      { t: 'Quote', d: 'I confirm the cost and estimated turnaround before work begins.' },
+      { t: 'Translation', d: 'Depending on the language and the document, I translate it myself or work with a professional translator.' },
+      { t: 'Delivery', d: 'You receive the translation with a signed Certificate of Translation Accuracy, ready to submit.' },
     ],
-    note: 'Translations are made by professional translators, not by me.',
+    note: 'If the receiving authority needs the translator’s signature notarized, this is arranged separately. I do not notarize translations I made myself.',
     faqH2: 'Translation questions',
     faq: [
-      { q: 'Which languages?', a: 'Ask about your language pair. Ukrainian, Russian and English are the most common requests.' },
-      { q: 'Will USCIS accept it?', a: 'The translation comes with the translator’s certification. Requirements are set by the institution, so check what it asks for.' },
+      { q: 'Which languages?', a: 'English, Ukrainian and Russian. For another language pair, just ask.' },
+      { q: 'Will USCIS accept it?', a: 'The translation comes with a signed Certificate of Translation Accuracy. Acceptance is subject to the requirements of the receiving authority, so check what it asks for.' },
+      { q: 'Can the translation be notarized?', a: 'Yes, if it is required: notarization of the translator’s signature is $15 per notarial act, not included in the translation fee. If I made the translation myself, another notary notarizes my signature.' },
+    ],
+    feesH2: 'Service fees',
+    fees: [
+      { dt: 'Certified document translation', dd: 'From $35 per page' },
+      { dt: 'Certified translation of an apostille', dd: 'From $35 per page' },
+      { dt: 'Complex legal and technical documents', dd: 'Individual quote' },
+      { dt: 'Expedited translation', dd: 'Additional fee starting at $25' },
+      { dt: 'Notarization of the translator’s signature, if required', dd: '$15 per notarial act' },
+    ],
+    policyH2: 'Pricing and service policy',
+    policy: [
+      'A standard translation page contains up to 250 words.',
+      'Translation fees may vary depending on the language, document length, complexity, formatting requirements, and requested turnaround time.',
+      'Expedited translation is subject to availability.',
+      'Notarization of the translator’s signature, if required, is arranged separately at $15 per notarial act and is not included in the translation fee.',
+      'Acceptance of translated documents is subject to the requirements of the receiving authority.',
     ],
   },
   aboutPage: {
@@ -427,11 +466,26 @@ export const en = {
       { h: "Children", p: ["This site is not directed to children under 13, and we do not knowingly collect their personal information. A minor who needs a document notarized should contact us with a parent or guardian."] },
       { h: "Changes to this policy", p: ["If we change this policy, we will update the dates at the top of this page. If a change is significant, we will say so on this page."] },
     ] as LegalSection[],
+    termsUpdated: "Effective date: November 29, 2026 · Last updated: November 29, 2026",
+    termsIntro: [{"lda":"These Terms and Conditions govern the use of this website and the services provided by Liudmyla Petruk, a California commissioned Notary Public and registered Legal Document Assistant.","else":"These Terms and Conditions govern the use of this website and the services provided by Liudmyla Petruk, a California commissioned Notary Public."},"By scheduling an appointment or engaging my services, you agree to the applicable terms outlined below, subject to any separate written service agreement and your rights under California law."] as LegalText[],
     terms: [
-      { h: 'Information only', p: ['This website gives general information about notary and document services. It is not legal advice.'] },
-      { h: 'Requests are not bookings', p: ['A request becomes an appointment only after Liudmyla confirms the time, place and fee. A document-assistance inquiry is not an LDA contract.'] },
-      { h: 'Fees', p: ['Notarial fees follow California limits. Travel and other fees are quoted and agreed in advance.'] },
-      { h: 'Reviews', p: ['Reviews are reproduced from Google as written; translations are labelled.'] },
+      { h: "Scope of services", p: ["I provide the following services:"], list: ["Mobile Notary Public services","Apostille and authentication assistance","Certified document translation",{"lda":"Legal Document Assistant (LDA) services"}], after: ["Services are provided by appointment and are subject to availability, applicable legal requirements, and the specific nature of each request."] },
+      { h: "Professional status and legal disclaimer", p: [{"lda":"I am a commissioned California Notary Public and a registered Legal Document Assistant in Sacramento County, California.","else":"I am a commissioned California Notary Public."},{"lda":"I am not an attorney. I can only provide self-help services at your specific direction.","else":"I am not an attorney and, therefore, cannot give legal advice about immigration or any other legal matters."},"I do not provide legal advice, legal opinions, legal representation, or recommendations concerning legal rights, remedies, defenses, legal strategies, or the selection of legal forms.","The information provided on this website is for general informational purposes and does not constitute legal advice.","No attorney-client relationship is created through the use of this website or my services."] },
+      { h: "Notary Public services", p: ["All notarial services are performed in accordance with applicable California laws and regulations.","Clients and signers are responsible for:"], list: ["Providing identification that meets California legal requirements","Presenting complete documents suitable for notarization","Ensuring that all required signers are present","Understanding the contents and purpose of their documents","Signing voluntarily and without coercion"], after: ["A notarization does not establish the legal validity, accuracy, or enforceability of the underlying document.","I will decline or discontinue a notarization when required by law or when the applicable legal requirements cannot be satisfied."] },
+      { h: "Apostille and authentication services", p: ["Apostille and authentication assistance consists of administrative coordination, document handling, submission, and return of documents, as agreed with the client.","Apostilles and authentications are issued exclusively by the appropriate government authorities.","Processing times are estimates and may vary depending on government procedures, document eligibility, shipping arrangements, holidays, and other circumstances.","I cannot guarantee that a document will be authenticated, accepted, or recognized by a foreign government, consulate, institution, or other receiving authority.","Clients are responsible for confirming the specific document requirements of the receiving authority."] },
+      { h: "Translation services", p: ["Depending on the language and the document, I translate documents myself or coordinate the translation through independent translators or qualified translation service providers.","Clients are responsible for providing complete and legible source documents and confirming any specific requirements of the receiving institution.","When requested and available, translations may be accompanied by an appropriate translator’s certification.","A certified translation is distinct from a notarization. Notarization of a translator’s signature does not certify the accuracy or quality of the translation. I do not notarize my own signature on a translation I prepared.","Acceptance of translated documents remains subject to the requirements of the receiving authority."] },
+      { h: "Legal Document Assistant services", lda: true, p: ["As a registered Legal Document Assistant, I provide permitted self-help services to individuals representing themselves, based on their specific directions.","These services may include ministerial completion of legal forms selected by the client, using information supplied by the client, and other services expressly permitted under California law.","I do not select legal forms for clients, determine their legal rights, recommend legal strategies, or provide legal representation.","Before any LDA services are performed, a separate written contract will be provided in accordance with applicable California law.","Nothing in these website Terms and Conditions replaces the required written LDA contract or limits the statutory rights of an LDA client."] },
+      { h: "Client responsibilities", p: ["Clients are responsible for providing accurate, complete, and truthful information necessary for the requested services.","Clients must review their documents and confirm the accuracy of the information provided before signing or authorizing submission.","Clients are encouraged to consult a licensed attorney when legal advice, interpretation, or representation is required.","Any material changes to the requested services or information should be communicated promptly."] },
+      { h: "Fees and payment", p: ["Service fees are communicated before the commencement of services.","Notarial fees are charged in accordance with California Government Code Section 8211 and any applicable statutory exemptions.","Mobile travel charges and other permitted administrative service fees are disclosed separately from statutory notarial fees.","Depending on the requested service, additional charges may include:"], list: ["Travel and mobile appointment fees","Government processing fees","Translation fees","Printing and document handling expenses","Mailing, courier, and shipping charges","Expedited processing charges"], after: ["Any additional services or charges require prior client authorization.",{"lda":"Fees for LDA services are specified in the applicable written LDA contract."}] },
+      { h: "Appointments, cancellations and refunds", p: ["A request sent through this website becomes an appointment only after I confirm the time, place and fee.","Clients are encouraged to provide at least 24 hours’ notice when canceling or rescheduling an appointment.","For mobile notary appointments, previously disclosed and agreed travel charges may apply when travel has already commenced or the appointment cannot be completed for reasons attributable to the client.","No notarial fee will be charged for a notarial act that has not been performed.","For apostille and translation services, refunds will take into account authorized work already performed and any lawfully incurred, nonrecoverable third-party expenses.",{"lda":"LDA clients retain all cancellation, rescission, and refund rights provided under California Business and Professions Code Section 6410."},{"lda":"These rights include a statutory 24-hour cancellation period following execution of the required written LDA contract. Refunds will be handled in accordance with applicable law and the required contract."},"Nothing in this policy limits any mandatory consumer protection or refund rights."] },
+      { h: "Confidentiality and document handling", p: ["Personal information and documents provided by clients are handled with appropriate care and used for authorized service-related purposes.","Information may be disclosed when necessary to complete an authorized service, comply with a legal obligation, or satisfy applicable notarial recordkeeping requirements.","Where independent translators, couriers, government agencies, or other service providers are involved, information may be shared as reasonably necessary to perform the requested service.",{"lda":"Original client documents received in connection with LDA services will be handled and returned in accordance with California Business and Professions Code Section 6409."},"Additional information concerning personal data is provided in the Privacy Policy on this website."] },
+      { h: "Processing times and third-party services", p: ["Estimated completion dates are provided in good faith but are not guaranteed unless expressly agreed in writing.","Certain services depend on government agencies, courts, translators, delivery companies, and other independent third parties.","I am not responsible for delays or decisions outside my reasonable control, except where responsibility is imposed by applicable law."] },
+      { h: "No guarantee of outcome", p: ["The provision of notarial, apostille, translation, or document assistance services does not guarantee approval, acceptance, or any particular legal or administrative outcome.","Final determinations are made by the relevant government agency, court, institution, or receiving authority."] },
+      { h: "Limitation of liability", p: ["Responsibility for services is determined in accordance with applicable California law and any applicable written service agreement.","Nothing in these Terms and Conditions excludes or restricts liability for fraud, unlawful conduct, willful misconduct, or any other liability that cannot lawfully be excluded or restricted.",{"lda":"Nothing in these Terms limits the statutory duties of a California Notary Public or registered Legal Document Assistant.","else":"Nothing in these Terms limits the statutory duties of a California Notary Public."}] },
+      { h: "Website information", p: ["The information published on this website is intended for general informational purposes.","Although reasonable efforts are made to maintain accurate and current information, laws, government procedures, fees, and administrative requirements may change.","Website content should not be relied upon as a substitute for independent legal advice.","Reviews are reproduced from Google as written; translations are labelled."] },
+      { h: "Governing law and dispute resolution", p: ["These Terms and Conditions are governed by the applicable laws of the State of California.",{"lda":"For disputes arising from LDA services, venue shall be determined in accordance with California Business and Professions Code Section 6409.1, which provides for venue in the county of the client’s primary residence."},{"lda":"Other disputes shall be subject to applicable California law.","else":"Disputes shall be subject to applicable California law."}] },
+      { h: "Changes to these terms", p: ["These Terms and Conditions may be updated periodically to reflect changes in services, business practices, or applicable legal requirements.","Updated terms will be published on this website.","Changes do not retroactively modify existing written service agreements without appropriate consent."] },
+      { h: "Contact and registration information", p: ["Liudmyla Petruk"], list: ["California Notary Public",{"lda":"Registered Legal Document Assistant"},{"lda":"Business address: 2117 Cottage Way, Sacramento, CA 95825, by appointment only"},"Service area: Greater Sacramento Area",{"lda":"LDA registration county: Sacramento County, California"},{"lda":"LDA registration number: 2026-004"},{"lda":"LDA registration expiration date: April 23, 2028"},"Telephone: +1 (916) 301-3829","Email: mila.petruk.ca@gmail.com"], after: ["Services are available in English, Ukrainian, and Russian.",{"lda":"I am not an attorney. I can only provide self-help services at your specific direction.","else":"I am not an attorney and, therefore, cannot give legal advice about immigration or any other legal matters."}] },
     ] as LegalSection[],
     disclaimer: [
       { h: 'Not an attorney', p: ['I am not licensed to practice law in California or elsewhere in the United States.', 'I am not an attorney. I can only provide self help services at your specific direction.', 'I am not an attorney and, therefore, cannot give legal advice about immigration or any other legal matters.'] },

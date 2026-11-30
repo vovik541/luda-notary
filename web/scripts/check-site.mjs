@@ -163,6 +163,21 @@ const still = await evalJS(SIG_CHECK);
 if (still.first < 0.99) bad(`reduced motion: line should be complete from the start (got ${still.first})`);
 ok('reduced motion: signature line complete and static');
 
+// Phone text/call pill: hidden on the first screen, shown further down, hidden while the request form is on screen.
+await open('/', 390, 844);
+const pill = await evalJS(`(async () => {
+  const sleep = (t) => new Promise((r) => setTimeout(r, t));
+  const on = () => document.querySelector('.mbar').classList.contains('on');
+  const top = on();
+  scrollTo({ top: innerHeight * 2, behavior: 'instant' }); await sleep(200);
+  const mid = on();
+  document.querySelector('#request')?.scrollIntoView({ behavior: 'instant' }); await sleep(200);
+  return { top, mid, form: on(), links: document.querySelectorAll('.mbar a').length };
+})()`);
+if (pill.top || !pill.mid || pill.form || pill.links !== 2) bad(`phone pill: ${JSON.stringify(pill)} (expected hidden at top, shown mid-page, hidden at the form, 2 links)`);
+ok('phone pill: hidden on the first screen and at the form, shown mid-page, text + call only');
+await evalJS(`scrollTo({ top: innerHeight * 2, behavior: 'instant' })`); await sleep(400); await shot('pill-390.jpg');
+
 await motion('no-preference');
 for (const [path, name] of [['/', 'home'], ['/uk/', 'home-uk'], ['/notary/', 'notary'], ['/reviews/', 'reviews'], ['/uk/reviews/', 'reviews-uk'], ['/service-area/', 'area'], ['/document-assistance/', 'lda'], ['/mobile-notary/loomis/', 'city'], ['/about/', 'about'], ['/apostille/', 'apostille'], ['/uk/certified-translation/', 'translation-uk'], ['/contact/', 'contact'], ['/ru/not-a-page/', '404-ru']]) {
   await open(path, 1440); await shot(`${name}-1440-full.jpg`, true);
