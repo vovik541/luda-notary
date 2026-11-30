@@ -1,7 +1,7 @@
 // Cloudflare Pages: the prerendered Angular pages (dist/site/browser) + Pages Functions for /api/* (functions/, api/).
 // Build: `npm run build` (draft) or `npm run build:production`. Local: `npm run dev:pages`. Deploy: see README.
 // Secrets are never stored here: Pages project → Settings → Variables and Secrets, or `wrangler pages secret put`
-// (RESEND_API_KEY, RESEND_FROM_EMAIL, RESEND_TO_EMAIL, TURNSTILE_SECRET_KEY, FORM_SECRET, ADMIN_INITIAL_PASSWORD). Locally: .dev.vars (git-ignored).
+// (RESEND_API_KEY, TURNSTILE_SECRET_KEY, FORM_SECRET, ADMIN_INITIAL_PASSWORD). Locally: .dev.vars (git-ignored).
 //
 // The vars below are the API's runtime mode and must match the build: the site is still a draft, so every deployment
 // (the production branch included) runs as "preview". At launch set SITE_ENV "production" and LDA_PUBLISHED "false",
@@ -11,10 +11,16 @@
   "name": "liudmyla-petruk-notary",
   "pages_build_output_dir": "./dist/site/browser",
   "compatibility_date": "2026-10-01",
-  "vars": { "SITE_ENV": "preview", "LDA_PUBLISHED": "true" },
-  // Short links (/go/…) and the admin page (/admin/). Create once with `npx wrangler d1 create liudmyla-links`,
-  // put the printed database_id here, then `npm run db:migrate`. Locally the placeholder id is fine (local SQLite).
+  "vars": {
+    "SITE_ENV": "preview",
+    "LDA_PUBLISHED": "true",
+    // Not secret: the sender (domain verified in Resend) and the inbox for requests and password resets.
+    "RESEND_FROM_EMAIL": "Mobile Notary Sacramento <appointment@notify.mobilenotary-sacramento.com>",
+    "RESEND_TO_EMAIL": "mila.petruk.ca@gmail.com"
+  },
+  // Short links (/go/…) and the admin page (/admin/).
+  // Created in the Office.morinha account (Western North America); migrations 0001-0004 applied. Locally wrangler uses a local SQLite copy.
   "d1_databases": [
-    { "binding": "DB", "database_name": "liudmyla-links", "database_id": "00000000-0000-0000-0000-000000000000", "migrations_dir": "migrations" }
+    { "binding": "DB", "database_name": "liudmyla-links", "database_id": "b46b0276-a927-4d08-817b-b27973d73f2e", "migrations_dir": "migrations" }
   ]
 }

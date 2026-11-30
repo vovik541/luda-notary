@@ -33,7 +33,7 @@
               "LDA_PUBLISHED": "true",
               "SITE_ENV": "\"preview\"",
               "SITE_URL": "\"https://liudmyla-petruk-notary.pages.dev\"",
-              "TURNSTILE_SITE_KEY": "\"\""
+              "TURNSTILE_SITE_KEY": "\"0x4AAAAAAGaVdOi2VocoktPF\""
             }
           },
           "configurations": {
@@ -55,7 +55,7 @@
                 "LDA_PUBLISHED": "false",
                 "SITE_ENV": "\"production\"",
                 "SITE_URL": "\"https://www.mobilenotary-sacramento.com\"",
-                "TURNSTILE_SITE_KEY": "\"\""
+                "TURNSTILE_SITE_KEY": "\"0x4AAAAAAGaVdOi2VocoktPF\""
               }
             },
             "development": {
@@ -74,7 +74,7 @@
                 "LDA_PUBLISHED": "true",
                 "SITE_ENV": "\"preview\"",
                 "SITE_URL": "\"https://liudmyla-petruk-notary.pages.dev\"",
-                "TURNSTILE_SITE_KEY": "\"\""
+                "TURNSTILE_SITE_KEY": "\"0x4AAAAAAGaVdOi2VocoktPF\""
               }
             }
           },

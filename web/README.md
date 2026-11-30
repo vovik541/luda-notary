@@ -110,7 +110,7 @@ Change three things together:
 
 | Secret | Needed for |
 |---|---|
-| `RESEND_API_KEY`, `RESEND_FROM_EMAIL`, `RESEND_TO_EMAIL` | Sending email. `RESEND_FROM_EMAIL` must be on a domain verified in Resend. Without them the API runs in dry-run mode in the draft, and refuses requests in production |
+| `RESEND_API_KEY` | Sending email. The sender and inbox (`RESEND_FROM_EMAIL`, `RESEND_TO_EMAIL`) are plain vars in `wrangler.jsonc`; the sender must be on a domain verified in Resend. Without them the API runs in dry-run mode in the draft, and refuses requests in production |
 | `TURNSTILE_SECRET_KEY` | Server-side Turnstile check. Required in production |
 | `FORM_SECRET` | Signing the time-trap token (any long random string). Required in production |
 | `ADMIN_INITIAL_PASSWORD` | The admin password until Liudmyla changes it on `/admin/` (see "Short links and the admin page") |
