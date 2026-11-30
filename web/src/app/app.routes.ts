@@ -17,6 +17,7 @@ const pages: Routes = [
   { path: 'mobile-notary/:city', loadComponent: () => import('./pages/area').then((m) => m.CityPage) },
   { path: 'privacy', data: { kind: 'privacy' }, loadComponent: () => import('./pages/misc').then((m) => m.LegalPage) },
   { path: 'terms', data: { kind: 'terms' }, loadComponent: () => import('./pages/misc').then((m) => m.LegalPage) },
+  { path: 'disclaimer', data: { kind: 'disclaimer' }, loadComponent: () => import('./pages/misc').then((m) => m.LegalPage) },
   { path: 'request/sent', data: { ok: true }, loadComponent: () => import('./pages/misc').then((m) => m.ResultPage) },
   { path: 'request/error', data: { ok: false }, loadComponent: () => import('./pages/misc').then((m) => m.ResultPage) },
   { path: '404', loadComponent: () => import('./pages/misc').then((m) => m.NotFoundPage) },

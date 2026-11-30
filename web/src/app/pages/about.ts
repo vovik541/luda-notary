@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { I18n } from '../core/i18n';
 import { Seo } from '../core/seo';
+import { SITE } from '../content/site';
 import { Reveal } from '../shared/motion';
 
 /** About Liudmyla Petruk: the owner's bio (plan §15), credentials and why work with her. */
@@ -31,6 +32,7 @@ import { Reveal } from '../shared/motion';
           <dl class="ledger">@for (r of t().trust.ldaRows; track r.dt) { <div><dt>{{ r.dt }}</dt><dd>{{ r.dd }}</dd></div> }</dl>
           <p class="small">{{ t().trust.ldaAddress }}</p>
         }
+        <p class="small">{{ contact }}</p>
         <div class="actions" style="margin-top: 32px"><a class="btn btn-primary" [href]="i18n.href('/') + '#request'">{{ t().cta.notary }}</a><a class="link" [href]="i18n.href('/contact/')">{{ t().nav.contact }}</a></div>
       </div></section>
     </main>
@@ -43,6 +45,7 @@ export class AboutPage {
   protected readonly p = this.t().aboutPage;
   protected readonly lda = LDA_PUBLISHED;
   protected readonly draft = SITE_ENV !== 'production';
+  protected readonly contact = this.i18n.fmt(this.t().trust.contact, { phone: SITE.phone });
   constructor() {
     const t = this.t();
     inject(Seo).set({ title: t.meta.about.title, description: t.meta.about.description, path: '/about/', breadcrumb: [{ name: t.common.home, path: '/' }, { name: t.nav.about, path: '/about/' }] });

@@ -4,7 +4,8 @@ import { I18n } from '../core/i18n';
 import { Seo } from '../core/seo';
 import { SITE } from '../content/site';
 
-/** Privacy and terms (route data `kind`). Draft text pending legal review. */
+/** Privacy, terms and the legal disclaimer (route data `kind`). Draft text pending legal review.
+ *  Disclaimer sections marked `lda` appear only while document assistance is published. */
 @Component({
   selector: 'lp-legal',
   template: `
@@ -12,11 +13,15 @@ import { SITE } from '../content/site';
       <section class="page-head"><div class="wrap">
         <p class="crumb"><a [href]="i18n.href('/')">{{ t().common.home }}</a> / {{ title }}</p>
         <h1>{{ title }}</h1>
-        <p class="lede">{{ t().legal.updated }}</p>
+        @if (kind !== 'disclaimer') { <p class="lede">{{ t().legal.updated }}</p> }
       </div></section>
       <section><div class="wrap split">
         <div><span class="draft note-draft">{{ t().legal.reviewNote }}</span></div>
-        <div class="prose">@for (s of sections; track s.h) { <h2>{{ s.h }}</h2><p>{{ s.p }}</p> }</div>
+        <div class="prose legal">@for (s of sections; track s.h) {
+          <h2>{{ s.h }}</h2>
+          @for (para of s.p; track $index) { <p>{{ para }}</p> }
+          @if (s.list) { <ul>@for (item of s.list; track $index) { <li>{{ item }}</li> }</ul> }
+        }</div>
       </div></section>
     </main>
   `,
@@ -25,9 +30,9 @@ import { SITE } from '../content/site';
 export class LegalPage {
   protected readonly i18n = inject(I18n);
   protected readonly t = this.i18n.t;
-  private readonly kind = inject(ActivatedRoute).snapshot.data['kind'] as 'privacy' | 'terms';
-  protected readonly title = this.kind === 'privacy' ? this.t().footer.privacy : this.t().footer.terms;
-  protected readonly sections = this.t().legal[this.kind];
+  protected readonly kind = inject(ActivatedRoute).snapshot.data['kind'] as 'privacy' | 'terms' | 'disclaimer';
+  protected readonly title = this.t().footer[this.kind];
+  protected readonly sections = this.t().legal[this.kind].filter((s) => LDA_PUBLISHED || !s.lda);
   constructor() {
     const m = this.t().meta[this.kind];
     inject(Seo).set({ title: m.title, description: m.description, path: `/${this.kind}/` });

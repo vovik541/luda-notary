@@ -29,7 +29,8 @@ import { RequestForm } from '../shared/request-form';
       <section class="fees" id="fees" aria-labelledby="f-h"><div class="wrap fees-grid">
         <h2 id="f-h">{{ t().fees.h2 }}</h2>
         <dl class="fee-list" lpReveal>@for (r of t().fees.notary; track r.dt) { <div><dt>{{ r.dt }}</dt><dd>{{ r.dd }}</dd></div> }</dl>
-        <p class="small">{{ t().fees.example }} {{ t().fees.confirm }}</p>
+        <p class="small fee-example">{{ t().fees.example }} {{ t().fees.confirm }}</p>
+        <div class="fee-policy"><h3>{{ t().fees.policyH }}</h3>@for (para of t().fees.policy; track $index) { <p class="small">{{ para }}</p> }</div>
       </div></section>
       <section class="faq" aria-labelledby="nfq-h"><div class="wrap">
         <h2 id="nfq-h">{{ t().notaryPage.faqH2 }}</h2>

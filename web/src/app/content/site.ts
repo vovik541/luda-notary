@@ -14,7 +14,7 @@ export const SITE = {
   // LDA appointments only; notary work is mobile.
   office: { street: '2117 Cottage Way', city: 'Sacramento', region: 'CA', zip: '95825' },
   // Mobile travel fee, measured as one-way driving distance from the base.
-  travel: { base: 'Loomis', flat: 40, flatMiles: 10, perMile: '1.20' },
+  travel: { base: 'Loomis', flat: 40, flatMiles: 10, perMile: '1.50' },
   hours: [
     { days: ['Mo', 'Tu', 'We', 'Th', 'Fr'], opens: '09:00', closes: '18:00' },
   ],

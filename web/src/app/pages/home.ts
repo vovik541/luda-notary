@@ -71,6 +71,7 @@ import { AreaMap } from '../shared/area-map';
             <dl class="ledger" lpReveal>@for (r of t().trust.ldaRows; track r.dt) { <div><dt>{{ r.dt }}</dt><dd>{{ r.dd }}</dd></div> }</dl>
             <p class="small">{{ t().trust.ldaAddress }}</p>
           }
+          <p class="small">{{ contact }}</p>
         </div>
       </div></section>
 
@@ -93,6 +94,7 @@ import { AreaMap } from '../shared/area-map';
           @for (r of t().fees.notary.slice(3); track r.dt) { <div><dt>{{ r.dt }}</dt><dd>{{ r.dd }}</dd></div> }
         </dl>
         <p class="small fee-example">{{ t().fees.example }} {{ t().fees.confirm }}</p>
+        <div class="fee-policy"><h3>{{ t().fees.policyH }}</h3>@for (para of t().fees.policy; track $index) { <p class="small">{{ para }}</p> }</div>
       </div></section>
 
       <section class="about" id="about" aria-labelledby="ab-h"><div class="wrap about-grid">
@@ -131,6 +133,7 @@ export class Home {
     { key: 'translation', copy: this.t().services.items.translation, page: this.i18n.href('/certified-translation/'), cta: this.i18n.href('/certified-translation/') + '#inquiry', ctaLabel: this.t().cta.translation },
   ];
   protected readonly waysMobile = this.i18n.fmt(this.t().ways.mobile.d, { flat: SITE.travel.flat, miles: SITE.travel.flatMiles, base: SITE.travel.base, perMile: SITE.travel.perMile });
+  protected readonly contact = this.i18n.fmt(this.t().trust.contact, { phone: SITE.phone });
   protected readonly waysOffice = this.i18n.fmt(this.t().ways.office.d, { address: `${SITE.office.street}, ${SITE.office.city}, ${SITE.office.region} ${SITE.office.zip}` });
   protected readonly sac = CITIES.filter((c) => c.county === 'sacramento');
   protected readonly placer = CITIES.filter((c) => c.county === 'placer');
