@@ -1,6 +1,6 @@
 # Liudmyla Petruk Notary: website (draft)
 
-An Angular 22 static site (every public page prerendered, `outputMode: "static"`) hosted on **Cloudflare Pages**, with Pages Functions for `/api/*`. The design is ported 1:1 from the approved prototype `design-exploration/experiment-a3-complete`. The full plan is in [`docs/IMPLEMENTATION-PLAN.md`](../docs/IMPLEMENTATION-PLAN.md). A short step-by-step deploy guide in Ukrainian is in [`DEPLOY.uk.md`](DEPLOY.uk.md).
+An Angular 22 static site (every public page prerendered, `outputMode: "static"`) hosted on **Cloudflare Pages**, with Pages Functions for `/api/*`. A short guide in Ukrainian (every key, how it works, how to launch) is in the root [`README.md`](../README.md).
 
 ## Requirements
 
