@@ -19,10 +19,10 @@ function keep(items: readonly LegalText[] | undefined): string[] {
       <section class="page-head"><div class="wrap">
         <p class="crumb"><a [href]="i18n.href('/')">{{ t().common.home }}</a> / {{ title }}</p>
         <h1>{{ title }}</h1>
-        @if (kind === 'terms') { <p class="lede">{{ t().legal.termsUpdated }}</p> } @else if (kind === 'privacy') { <p class="lede">{{ t().legal.updated }}</p> }
+        @if (kind === 'terms') { <p class="lede">{{ t().legal.termsUpdated }}</p> } @else if (kind === 'privacy') { <p class="lede">{{ t().legal.updated }}</p> } @else if (kind === 'accessibility') { <p class="lede">{{ t().legal.accessibilityReviewed }}</p> }
       </div></section>
       <section><div class="wrap split">
-        <div><span class="draft note-draft">{{ t().legal.reviewNote }}</span></div>
+        <div>@if (kind !== 'accessibility') { <span class="draft note-draft">{{ t().legal.reviewNote }}</span> }</div>
         <div class="prose legal">
           @for (para of intro; track $index) { <p>{{ para }}</p> }
           @for (s of sections; track s.h; let i = $index) {
@@ -40,7 +40,7 @@ function keep(items: readonly LegalText[] | undefined): string[] {
 export class LegalPage {
   protected readonly i18n = inject(I18n);
   protected readonly t = this.i18n.t;
-  protected readonly kind = inject(ActivatedRoute).snapshot.data['kind'] as 'privacy' | 'terms' | 'disclaimer';
+  protected readonly kind = inject(ActivatedRoute).snapshot.data['kind'] as 'privacy' | 'terms' | 'disclaimer' | 'accessibility';
   protected readonly title = this.t().footer[this.kind];
   protected readonly intro = this.kind === 'terms' ? keep(this.t().legal.termsIntro) : [];
   protected readonly sections = this.t().legal[this.kind]

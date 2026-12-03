@@ -94,10 +94,20 @@ https://:version.:project.pages.dev/*
   X-Robots-Tag: noindex, nofollow
 ` : ''}`);
 
-// 4. robots.txt and sitemap.xml
 const pages = [];
 const walk = (d) => readdirSync(d).forEach((f) => { const p = join(d, f); statSync(p).isDirectory() ? walk(p) : f.endsWith('.html') && pages.push(p); });
 walk(out);
+
+// Root-relative bundle URLs. Pages turns <link rel="modulepreload" href="chunk-….js"> into an Early Hints Link header,
+// which ignores <base href="/">, so on /contact/ the browser fetched /contact/chunk-….js (404) before the page loaded.
+const bundle = /\b(href|src)="((?:chunk|main|polyfills|styles)-[\w-]+\.(?:js|css))"/g;
+for (const file of pages) {
+  const html = readFileSync(file, 'utf8');
+  if (bundle.test(html)) writeFileSync(file, html.replace(bundle, '$1="/$2"'));
+  bundle.lastIndex = 0;
+}
+
+// 4. robots.txt and sitemap.xml
 const entries = [];
 for (const file of pages) {
   const html = readFileSync(file, 'utf8');

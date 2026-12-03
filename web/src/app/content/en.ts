@@ -21,6 +21,7 @@ export const en = {
     privacy: { title: 'Privacy policy · Liudmyla Petruk', description: 'What personal information this website and Liudmyla Petruk collect, why, who processes it, how long it is kept and how to ask for it to be deleted.' },
     terms: { title: "Terms and conditions · Liudmyla Petruk", description: "Terms and conditions for this website and for notary, apostille and translation services by Liudmyla Petruk." },
     disclaimer: { title: "Legal disclaimer · Liudmyla Petruk", description: "Liudmyla Petruk is not an attorney and does not give legal advice. What a California notary can and cannot do, and when to see a licensed attorney." },
+    accessibility: { title: 'Accessibility · Liudmyla Petruk', description: 'How this website is made usable with a screen reader, a keyboard or zoom, and how to reach Liudmyla if something does not work for you.' },
     sent: { title: 'Request sent · Liudmyla Petruk', description: 'Your request was sent.' },
     error: { title: 'Request not sent · Liudmyla Petruk', description: 'Your request could not be sent.' },
     notFound: { title: 'Page not found · Liudmyla Petruk', description: 'This page does not exist.' },
@@ -125,6 +126,7 @@ export const en = {
     mapTitle: 'Liudmyla Petruk on Google Maps',
     mapDesc: 'Approximate positions of the listed cities in Sacramento and Placer counties, with Loomis as the base.',
     mapCaption: 'Map: Google. Travel is measured from Loomis; the city list is the reference.',
+    mapOpen: 'Open on Google Maps',
     more: 'Service area details',
   },
   fees: {
@@ -294,6 +296,7 @@ export const en = {
     credit: 'Design & development:',
     privacy: 'Privacy',
     disclaimer: 'Legal disclaimer',
+    accessibility: 'Accessibility',
     terms: 'Terms',
   },
   notaryPage: {
@@ -467,6 +470,7 @@ export const en = {
       { h: "Changes to this policy", p: ["If we change this policy, we will update the dates at the top of this page. If a change is significant, we will say so on this page."] },
     ] as LegalSection[],
     termsUpdated: "Effective date: November 29, 2026 · Last updated: November 29, 2026",
+    accessibilityReviewed: 'Last reviewed: December 1, 2026',
     termsIntro: [{"lda":"These Terms and Conditions govern the use of this website and the services provided by Liudmyla Petruk, a California commissioned Notary Public and registered Legal Document Assistant.","else":"These Terms and Conditions govern the use of this website and the services provided by Liudmyla Petruk, a California commissioned Notary Public."},"By scheduling an appointment or engaging my services, you agree to the applicable terms outlined below, subject to any separate written service agreement and your rights under California law."] as LegalText[],
     terms: [
       { h: "Scope of services", p: ["I provide the following services:"], list: ["Mobile Notary Public services","Apostille and authentication assistance","Certified document translation",{"lda":"Legal Document Assistant (LDA) services"}], after: ["Services are provided by appointment and are subject to availability, applicable legal requirements, and the specific nature of each request."] },
@@ -493,6 +497,12 @@ export const en = {
       { h: 'Legal document assistance', p: ['As a registered Legal Document Assistant, I provide document preparation assistance based on the information and specific instructions provided by my clients. I do not select legal forms, provide legal advice, recommend legal strategies, or represent clients in legal proceedings.'], lda: true },
       { h: 'Information on this website', p: ['The information provided on this website is for general informational purposes only and does not constitute legal advice. No attorney-client relationship is established through the use of this website or my services.'] },
       { h: 'Legal advice', p: ['For legal advice or legal representation, please consult a licensed attorney.'] },
+    ] as LegalSection[],
+    accessibility: [
+      { h: 'Our goal', p: ['I want everyone to be able to use this website, including people who use a screen reader, a keyboard instead of a mouse, or zoom.', 'This website aims to meet the Web Content Accessibility Guidelines (WCAG) 2.1, level AA.'] },
+      { h: 'What was done', list: ['Every page was checked with automated accessibility tests (axe-core) on a computer and on a phone, in English, Ukrainian and Russian.', 'The main tasks, finding a service, sending a request and calling, were checked using only a keyboard, along with the heading structure and the names that screen readers announce.', 'Color contrast and the layout on small screens were checked.', 'Images have text descriptions, every form field has a visible label, and error messages say what to fix.', 'Animations calm down when your device is set to reduce motion.'], p: [] },
+      { h: 'What is not perfect yet', p: ['The service-area map is embedded from Google Maps, and I cannot change how it works. The list of cities next to it gives the same information.'] },
+      { h: 'Need help or found a problem?', p: ['Call or text +1 (916) 301-3829 or email mila.petruk.ca@gmail.com. Tell me the page and what did not work. I will help you another way, for example by phone, and have the page fixed.'] },
     ] as LegalSection[],
   },
   result: {

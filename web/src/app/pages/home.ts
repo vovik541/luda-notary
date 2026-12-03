@@ -22,7 +22,7 @@ import { AreaMap } from '../shared/area-map';
       <section class="hero">
         <div class="wrap hero-grid">
           <div class="hero-text">
-            <h1><span lpEnter [order]="0">{{ t().hero.h1[0] }}</span> <span lpEnter [order]="1">{{ t().hero.h1[1] }}</span></h1>
+            <h1><span lpEnter [order]="0">{{ t().hero.h1[0] }}</span>{{ ' ' }}<span lpEnter [order]="1">{{ t().hero.h1[1] }}</span></h1>
             <p class="lede" lpEnter [order]="2">{{ t().hero.lede }}</p>
             <div class="actions"><a class="btn btn-primary" href="#request">{{ t().cta.notary }}</a>@if (lda) { <a class="link" [href]="i18n.href('/document-assistance/') + '#inquiry'">{{ t().cta.lda }}</a> } @else { <a class="link" [href]="'tel:' + site.tel">{{ t().common.call }} {{ site.phone }}</a> }</div>
             <p class="small hero-note">{{ t().hero.note }}</p>
@@ -50,7 +50,7 @@ import { AreaMap } from '../shared/area-map';
               <h3>{{ c.copy.t }}</h3>
               <p>{{ c.copy.d }}</p>
               <p class="svc-price">{{ c.copy.price }}</p>
-              <p class="svc-links"><a class="link" [href]="c.cta">{{ c.ctaLabel }}</a><a [href]="c.page">{{ t().common.learnMore }}</a></p>
+              <p class="svc-links"><a class="link" [href]="c.cta">{{ c.ctaLabel }}</a><a [href]="c.page">{{ t().common.learnMore }}<span class="sr-only">: {{ c.copy.t }}</span></a></p>
             </article>
           }
         </div>

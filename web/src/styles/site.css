@@ -175,3 +175,9 @@
 /* Google map in the service-area block */
 .map-google iframe { display: block; width: 100%; aspect-ratio: 4 / 3; border: 1px solid var(--line); background: var(--paper); }
 .map-google figcaption { margin-top: 10px; }
+/* Focus inside the Google map (set by lp-area-map, see there) */
+.map-google.is-focused iframe { outline: 2px solid var(--navy); outline-offset: 3px; }
+/* The FAQ answers scroll, so the log takes keyboard focus (tabindex="0") and shows it */
+.chat-log:focus-visible { outline: 2px solid var(--navy); outline-offset: -2px; }
+/* Footer "Licences": not by color alone (WCAG 1.4.1) and a 24 px tap target (2.5.8) */
+.foot-credit a { display: inline-block; padding: 6px 0; text-decoration: underline; text-underline-offset: 2px; }
