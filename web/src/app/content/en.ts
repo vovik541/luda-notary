@@ -183,7 +183,7 @@ export const en = {
       { q: 'What should I bring?', a: 'A current government-issued photo ID for every signer (driver’s license, state ID or passport) and the complete document. Please leave the signature lines blank unless I tell you otherwise: a jurat must be signed in front of me.' },
       { q: 'How much does it cost?', a: 'The notarial fee is $15 per signature, the California maximum. Travel is $40 within 10 driving miles of Loomis; beyond that, $1.50 per additional mile. For example, one signature within 10 miles is $15 + $40 = $55. I confirm the total before you book.' },
       { q: 'Do you come to me?', a: 'Yes. I travel to homes, offices and other agreed locations in the Greater Sacramento area. Send me your ZIP code for a travel quote.' },
-      { q: 'Can you give legal advice?', a: 'No. I’m not an attorney, so I can’t give legal advice or decide which document you need. I also don’t help with immigration forms or questions (asylum, green card, citizenship). For those, please speak with an attorney.' },
+      { q: 'Can you give legal advice?', a: 'No. I am not an attorney and cannot provide legal advice, recommend which forms you should use, or represent you. As a registered Legal Document Assistant, I can help complete forms you select, following your specific instructions and within the scope of services permitted by California law.\n\nIf you need legal advice or representation, I can share contact information for independent attorneys you may contact directly.' },
       { q: 'Which languages do you speak?', a: 'English, Ukrainian or Russian, whichever is easiest for you.' },
       { q: 'Can I text you first?', a: 'Of course. Text me at (916) 301-3829 with the service you need, your ZIP code and your preferred time.' },
     ],
