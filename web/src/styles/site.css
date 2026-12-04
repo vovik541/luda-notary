@@ -184,3 +184,11 @@
 .foot-credit a { display: inline-block; padding: 6px 0; text-decoration: underline; text-underline-offset: 2px; }
 /* Designer credit link: underlined so it reads as a link, not plain text (WCAG 1.4.1) */
 .foot-bar p:last-child a { text-decoration: underline; text-underline-offset: 2px; }
+
+/* Hero entrance (lpEnter): CSS from the first paint, so it never waits for JavaScript or hides text already shown */
+@keyframes lp-enter-up { from { opacity: 0; transform: translateY(28px); } }
+@keyframes lp-enter-rise { from { opacity: 0; transform: translateY(40px) scale(.98); } }
+@media (prefers-reduced-motion: no-preference) {
+  .enter { animation: lp-enter-up .9s cubic-bezier(.2,.7,.2,1) backwards; }
+  .enter-rise { animation-name: lp-enter-rise; }
+}

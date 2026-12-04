@@ -21,7 +21,7 @@ type Bubble = { id: number; who: 'her' | 'you'; text: string; typing?: boolean }
         }
       </div>
       <div class="chat-window">
-        <div class="chat-head"><img src="/img/liudmyla-cutout-head.webp" width="480" height="584" alt="" loading="lazy"><p><b translate="no">{{ who() }}</b><span>{{ note() }}</span></p></div>
+        <div class="chat-head"><img src="/img/liudmyla-cutout-head-240.webp" width="240" height="292" alt="" loading="lazy"><p><b translate="no">{{ who() }}</b><span>{{ note() }}</span></p></div>
         <div class="chat-log" #log role="log" tabindex="0" aria-live="polite" [attr.aria-label]="t().faq.answersLabel">
           <p class="bubble from-her">{{ t().faq.greet }}</p>
           @for (b of shown(); track b.id) {

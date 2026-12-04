@@ -1,89 +1,54 @@
-# Сайт Людмили Петрук (мобільний нотаріус, Сакраменто)
+# Liudmyla Petruk · Mobile Notary website
 
-Сайт тримає **Cloudflare Pages**. Сторінки заздалегідь зібрані як статичні HTML на Angular, мови EN, UK і RU. Невеликий бекенд на Pages Functions обслуговує форму заявки, адмінку та короткі посилання. Увесь код лежить у [`web/`](web/).
+The website of Liudmyla Petruk, a mobile notary in Greater Sacramento, in English, Ukrainian and Russian.
+Live at **https://mobilenotary-sacramento.com**. All the code is in [`web/`](web/). A longer guide in Ukrainian: [README.uk.md](README.uk.md).
 
-## Де що лежить
+## How it works
 
-| Шлях | Що там |
+- **Pages** are built ahead of time into plain HTML files (Angular, prerendered), so they load fast and work without JavaScript.
+- **Hosting** is Cloudflare Pages, project `liudmyla-petruk-notary`. Cloudflare builds it from the `luda-prod` branch of `INVO-UA/mobilenotary-sacramento` on every push; that branch holds a copy of `web/` at its root.
+- **Forms** (request a visit, inquiries) go to a small server function (`web/functions/api`). It checks for bots with Cloudflare Turnstile and emails the request to Liudmyla through Resend.
+- **Short links** such as `/go/ig-post-24` and the admin page `/admin/` let Liudmyla see which post or ad a client came from. They are stored in a Cloudflare D1 database.
+
+## How to update the site
+
+1. Edit the text in `web/src/app/content/`: `en.ts` is English, `uk.ts` Ukrainian, `ru.ts` Russian. Change all three the same way.
+2. Check it locally (Node 24):
+   ```bash
+   cd web
+   npm ci
+   npm run build
+   npm run dev:pages     # open http://127.0.0.1:8790
+   ```
+3. Commit here, copy the changed files from `web/` into the `luda-prod` branch of `INVO-UA/mobilenotary-sacramento` and push it. Cloudflare publishes the site in about two minutes.
+
+Every other branch gets its own preview address, `https://<branch>.liudmyla-petruk-notary.pages.dev`, which is handy for showing changes before they go live.
+
+## Settings (`web/wrangler.jsonc`)
+
+| Variable | What it does |
 |---|---|
-| `web/src/app/content/` | Усі тексти сайту: `en.ts` (основний), `uk.ts`, `ru.ts`, відгуки `reviews.ts`, факти й міста `site.ts` |
-| `web/src/app/pages/`, `layout/`, `shared/` | Сторінки, шапка й футер, форми та інші компоненти |
-| `web/api/` | Бекенд: форма заявки (`handler.ts`), адмінка й посилання (`links.ts`), вхід (`auth.ts`) |
-| `web/functions/` | Точки входу Pages Functions: `/api/*` і `/go/*` |
-| `web/migrations/` | Таблиці бази D1 |
-| `web/public/` | Фото, шрифти, іконки, сторінка адмінки |
-| `web/scripts/` | `postbuild.mjs` збирає 404, редіректи, заголовки, robots і sitemap; `check-site.mjs` перевіряє сайт |
+| `SITE_ENV` | `preview` = draft: hidden from Google. `production` = the real, indexable site |
+| `LDA_PUBLISHED` | `true` shows the Legal Document Assistant pages, `false` hides them |
+| `RESEND_FROM_EMAIL` | The address form emails are sent from (its domain is verified in Resend) |
+| `RESEND_TO_EMAIL` | The inbox that receives the form requests |
+| `DB` | The D1 database `liudmyla-links` (short links and the admin login) |
 
-## Хостинг
+Secrets are never kept in this repository. They are set in Cloudflare (Pages project → Settings → Variables and Secrets):
 
-- **Cloudflare:** акаунт Office.morinha, проєкт Pages `liudmyla-petruk-notary`, адреса https://liudmyla-petruk-notary.pages.dev
-- **Що деплоїться:** гілка `luda-prod` у репо `INVO-UA/mobilenotary-sacramento`, куди скопійований вміст `web/`. Кожен пуш у цю гілку збирає й публікує сайт автоматично.
-- **Налаштування збірки в Pages:** команда `npm run build` (чернетка) або `npm run build:production` (запуск), папка результату `dist/site/browser`.
-- **База:** D1 `liudmyla-links`, регіон Western North America, прив'язана як `DB`.
-
-## Ключі та налаштування
-
-### Секрети: вводяться тільки в Cloudflare (Pages → Settings → Variables and secrets, тип Secret)
-
-| Ключ | Для чого | Що буде без нього |
-|---|---|---|
-| `RESEND_API_KEY` | Надсилати листи через Resend: заявки з форми та «Забули пароль?» | Форма працює «насухо»: перевіряє дані й нічого не надсилає. У production відмовляє |
-| `FORM_SECRET` | Будь-який довгий випадковий рядок. Ним підписується токен форми, щоб боти не слали заявки миттєво | У production форма не працює |
-| `TURNSTILE_SECRET_KEY` | Секретний ключ капчі Cloudflare Turnstile, ним сервер перевіряє, що заявку надіслала людина | Без перевірки капчі. У production форма не працює |
-| `ADMIN_INITIAL_PASSWORD` | Пароль для першого входу в `/admin/`. Після входу Людмила міняє його в адмінці, і далі цей секрет не використовується | В адмінку не увійти |
-
-Для локального запуску ці ж ключі кладуться у `web/.dev.vars`. Цей файл у git не потрапляє.
-
-### Звичайні змінні: у файлі `web/wrangler.jsonc` (у панелі Cloudflare їх змінити не можна)
-
-| Ключ | Значення | Для чого |
-|---|---|---|
-| `SITE_ENV` | `preview` або `production` | Режим сервера. У `production` без секретів форма відмовляє |
-| `LDA_PUBLISHED` | `true` / `false` | Чи показувати послуги Legal Document Assistant. На запуску `false` |
-| `RESEND_FROM_EMAIL` | `Mobile Notary Sacramento <appointment@notify.mobilenotary-sacramento.com>` | Від кого приходять листи. Домен підтверджений у Resend |
-| `RESEND_TO_EMAIL` | пошта Людмили | Куди приходять заявки й новий пароль |
-| `ADMIN_EMAIL` (необов'язково) | пошта | Куди слати новий пароль. Якщо не задано, піде на `RESEND_TO_EMAIL` |
-| `ADMIN_USERNAME` (необов'язково) | логін | Логін в адмінку, за замовчуванням `liudmyla` |
-| `DB` (binding) | база `liudmyla-links` | Короткі посилання, кліки, обліковий запис адмінки |
-
-### Налаштування збірки: у файлі `web/angular.json` → `define` (окремо для кожної збірки)
-
-| Ключ | Для чого |
+| Secret | What it is for |
 |---|---|
-| `SITE_ENV` | Режим сторінок: у `preview` всі сторінки `noindex` і вгорі плашка чернетки |
-| `LDA_PUBLISHED` | Чи потрапляють сторінки LDA у збірку |
-| `SITE_URL` | Основна адреса для canonical, hreflang і sitemap. Чернетка: адреса на `pages.dev`, production: `https://www.mobilenotary-sacramento.com` |
-| `TURNSTILE_SITE_KEY` | Публічний ключ капчі. Віджет працює лише на доменах, дозволених у Cloudflare → Turnstile |
+| `RESEND_API_KEY` | Sending emails |
+| `TURNSTILE_SECRET_KEY` | The bot check on forms |
+| `FORM_SECRET` | Any long random string, protects forms from spam |
+| `ADMIN_INITIAL_PASSWORD` | First password for `/admin/`. Liudmyla changes it there after the first sign-in |
 
-`SITE_ENV` і `LDA_PUBLISHED` мають збігатися в `wrangler.jsonc` і в збірці.
+For local testing, put the same secrets in a `web/.dev.vars` file (it is ignored by git).
 
-## Як це працює
+## Going live (draft → production)
 
-- **Форма заявки:** запит іде на `POST /api/request`, і сервер перевіряє його по черзі: приховане поле для ботів, токен із часом (`FORM_SECRET`), капчу (`TURNSTILE_SECRET_KEY`), потім самі дані. Після цього Resend надсилає лист Людмилі. Подвійне натискання не дає двох листів.
-- **Адмінка** `/admin/`: вхід логіном і паролем, сесія живе 30 днів. Після 10 невдалих спроб вхід блокується на 15 хвилин. «Забули пароль?» надсилає на пошту новий пароль, він діє одну годину.
-- **Короткі посилання** `/go/назва`: Людмила створює їх в адмінці для Instagram, візиток тощо. Кожен перехід рахується (без IP і cookies), а в листі із заявкою видно, звідки прийшла людина.
-- **Чернетка чи production:** чернетка (`npm run build`) закрита від Google і має плашку. Production (`npm run build:production`) індексується, генерує `sitemap.xml` і ховає LDA.
+The site currently runs as a draft. To launch, change these together:
 
-## Запуск: з чернетки в production
-
-Змінити все одночасно:
-1. У `web/wrangler.jsonc`: `"SITE_ENV": "production"`, `"LDA_PUBLISHED": "false"`.
-2. У Pages → Settings → Build: команда `npm run build:production`.
-3. Переконатися, що всі 4 секрети на місці, а домен сайту є у віджеті Turnstile.
-4. Custom domains: `www.mobilenotary-sacramento.com` як основний, плюс редірект із кореневого домену на `www`.
-
-## Команди (з папки `web/`, потрібен Node 24)
-
-| Команда | Що робить |
-|---|---|
-| `npm ci` | Встановити залежності |
-| `npm run build` / `npm run build:production` | Зібрати чернетку або production |
-| `npm run dev:pages` | Локально віддає зібраний сайт разом з API на http://localhost:8790. Після кожної збірки перезапускати |
-| `npm run check` | Перевірити запущений локальний сайт: редіректи, 404, мови, скріншоти |
-| `npm run db:migrate:local` | Створити таблиці в локальній базі |
-
-## Якщо забули пароль і немає доступу до пошти
-
-У Cloudflare → D1 → `liudmyla-links` → Console виконати `DELETE FROM admin;`. Після цього знову спрацює `ADMIN_INITIAL_PASSWORD`; якщо старий пароль невідомий, спершу задайте новий секрет.
-
-Детальний технічний опис англійською: [`web/README.md`](web/README.md).
+1. In `web/wrangler.jsonc`, set `SITE_ENV` to `"production"` and `LDA_PUBLISHED` to `"false"`.
+2. In Cloudflare, change the Pages build command to `npm run build:production`.
+3. Make sure all four secrets are set: production refuses to send forms without them.

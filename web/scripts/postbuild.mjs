@@ -101,10 +101,16 @@ walk(out);
 // Root-relative bundle URLs. Pages turns <link rel="modulepreload" href="chunk-….js"> into an Early Hints Link header,
 // which ignores <base href="/">, so on /contact/ the browser fetched /contact/chunk-….js (404) before the page loaded.
 const bundle = /\b(href|src)="((?:chunk|main|polyfills|styles)-[\w-]+\.(?:js|css))"/g;
+// @font-face rules inline in every page. Beasties inlines the critical CSS but leaves @font-face in the deferred
+// stylesheet, so the first paint used fallback fonts and the swap moved the hero text (layout shift, late LCP).
+// fonts.css stays in the global stylesheet too, for `ng serve`.
+const fontCss = readFileSync(join(root, 'src', 'styles', 'fonts.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/\s+/g, ' ').replace(/\s*([{};:,])\s*/g, '$1').trim();
 for (const file of pages) {
-  const html = readFileSync(file, 'utf8');
-  if (bundle.test(html)) writeFileSync(file, html.replace(bundle, '$1="/$2"'));
+  let html = readFileSync(file, 'utf8');
+  html = html.replace(bundle, '$1="/$2"');
   bundle.lastIndex = 0;
+  if (!html.includes('data-fonts')) html = html.replace(/<style\b|<\/head>/, (m) => `<style data-fonts>${fontCss}</style>${m}`);
+  writeFileSync(file, html);
 }
 
 // 4. robots.txt and sitemap.xml

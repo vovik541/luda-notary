@@ -29,18 +29,17 @@ export class Reveal {
   }
 }
 
-/** Hero entrance (prototype [data-enter]): headline lines and the portrait. CTA buttons are never animated. */
-@Directive({ selector: '[lpEnter]' })
+/**
+ * Hero entrance (prototype [data-enter]): headline lines and the portrait. CTA buttons are never animated.
+ * Pure CSS (.enter in site.css), so it runs from the first paint of the prerendered page. Running it from JavaScript
+ * after hydration hid text that was already on screen and showed it again, which delayed the largest paint (LCP).
+ * Reduced motion: no animation (the CSS sits in a no-preference media query).
+ */
+@Directive({
+  selector: '[lpEnter]',
+  host: { class: 'enter', '[class.enter-rise]': "lpEnter() === 'rise'", '[style.animation-delay.ms]': 'order() * 70' },
+})
 export class Enter {
   readonly lpEnter = input<'up' | 'rise' | ''>('up');
   readonly order = input(0);
-  private readonly el = inject<ElementRef<HTMLElement>>(ElementRef);
-  constructor() {
-    afterNextRender(() => {
-      if (reducedMotion() || scrollY > 200) return;
-      const from = this.lpEnter() === 'rise' ? 'translateY(40px) scale(.98)' : 'translateY(28px)';
-      this.el.nativeElement.animate([{ opacity: 0, transform: from }, { opacity: 1, transform: 'none' }],
-        { duration: 900, delay: 80 + this.order() * 90, easing: EASE, fill: 'backwards' });
-    });
-  }
 }

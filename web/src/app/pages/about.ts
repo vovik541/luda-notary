@@ -16,7 +16,7 @@ import { Reveal } from '../shared/motion';
         <p class="sub">{{ p.sub }}</p>
       </div></section>
       <section class="page-sec"><div class="wrap about-page-grid">
-        <img src="/img/liudmyla-cutout-head.webp" width="480" height="584" [alt]="p.portraitAlt" loading="lazy">
+        <img src="/img/liudmyla-cutout-head.webp" srcset="/img/liudmyla-cutout-head-240.webp 240w, /img/liudmyla-cutout-head.webp 480w" sizes="(max-width: 1100px) 260px, 360px" width="480" height="584" [alt]="p.portraitAlt" loading="lazy">
         <div class="prose" lpReveal>@for (para of p.body; track $index) { <p>{{ para }}</p> }</div>
       </div></section>
       <section class="page-sec" aria-labelledby="why-h"><div class="wrap split">

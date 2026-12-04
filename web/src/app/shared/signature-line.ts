@@ -41,17 +41,26 @@ function drawSignature(svg: SVGSVGElement, words: () => string[]) {
   const guide = svg.querySelector('path') as SVGPathElement;
   const ink = svg.querySelector('g') as SVGGElement;
   const nib = svg.querySelector('circle') as SVGCircleElement;
-  const probe = document.createElementNS(NS, 'path');
   guide.style.visibility = 'hidden';
-  let L = 0, raf = 0, marks: Mark[] = [], parts: Part[] = [];
+  let L = 0, raf = 0, builtH = 0, marks: Mark[] = [], parts: Part[] = [], pieces: Part[] = [];
+
+  // Lengths and points are measured piece by piece: each step of the build appends a piece, kept as its own short
+  // detached path starting at the pen's position. Measuring the whole growing path at every step made a build
+  // quadratic, which cost seconds of main thread on a phone.
+  const pointAt = (len: number) => {
+    let lo = 0, hi = pieces.length - 1;
+    while (lo < hi) { const m = (lo + hi + 1) >> 1; if (pieces[m].start <= len) lo = m; else hi = m - 1; }
+    const p = pieces[lo];
+    return p.el.getPointAtLength(Math.min(p.len, Math.max(0, len - p.start)));
+  };
 
   const place = (d: string, s: number, ox: number, oy: number) =>
     d.replace(/(-?[\d.]+) (-?[\d.]+)/g, (_, x, y) => `${(ox + +x * s).toFixed(1)} ${(oy + +y * s).toFixed(1)}`);
   const ends = (d: string) => { const n = (d.match(/-?[\d.]+/g) ?? []).map(Number); return [n[0], n[1], n[n.length - 2], n[n.length - 1]]; };
 
   const build = () => {
-    const W = host.clientWidth, top = host.getBoundingClientRect().top + scrollY, vh = innerHeight;
-    svg.setAttribute('viewBox', `0 0 ${W} ${host.scrollHeight}`);
+    const W = host.clientWidth, H = host.scrollHeight, top = host.getBoundingClientRect().top + scrollY, vh = innerHeight;
+    builtH = H;
     const gutter = W < 700 ? 9 : Math.max(22, Math.min(64, (W - 1320) / 2 + 30));
     const xs = [W - gutter, gutter];
     // Content bounds of a section: from its first visible block to its last one (ignores padding).
@@ -70,13 +79,21 @@ function drawSignature(svg: SVGSVGElement, words: () => string[]) {
     let y = hero ? bounds(hero).bottom + 12 : 0;
     // Words are written on left-to-right crossings only; start on the side that makes the last one (the phone) one.
     let side = (stops.length - 1) % 2 ? 0 : 1;
-    let d = `M ${xs[side]} ${y}`;
+    let d = `M ${xs[side]} ${y}`, px = xs[side], py = y, total = 0;
+    pieces = [];
+    // Append one piece that ends at (ex, ey).
+    const add = (seg: string, ex: number, ey: number) => {
+      const el = document.createElementNS(NS, 'path');
+      el.setAttribute('d', `M ${px} ${py} ${seg}`);
+      const len = el.getTotalLength();
+      pieces.push({ el, start: total, len });
+      total += len; d += ` ${seg}`; px = ex; py = ey;
+    };
     marks = [{ len: 0, k: y - vh * 0.3 }];
     // Each mark: path length reached when the viewport's 70% line is at page offset k. k is clamped so the pen tip
     // stays between 40% and 100% of the viewport height there (it never lags off the top or runs ahead off the bottom).
     const mark = (k: number) => {
-      probe.setAttribute('d', d);
-      const len = probe.getTotalLength(), tipY = probe.getPointAtLength(len).y;
+      const len = total, tipY = py;
       const clamped = Math.min(tipY + vh * 0.28, Math.max(tipY - vh * 0.28, k));
       marks.push({ len, k: Math.max(clamped, marks[marks.length - 1].k + 1) });
     };
@@ -89,7 +106,7 @@ function drawSignature(svg: SVGSVGElement, words: () => string[]) {
       const crossEnd = Math.max(crossTop + 14, s.contentTop - 10);
       const xa = xs[side], ns = 1 - side, xb = xs[ns], dir = Math.sign(xb - xa);
       const mid = (crossTop + crossEnd) / 2, mx = (xa + xb) / 2;
-      if (crossTop > y + 1) d += ` C ${xa} ${(y + crossTop) / 2 - 30}, ${xa + (side ? 10 : -10)} ${(y + crossTop) / 2 + 30}, ${xa} ${crossTop}`;
+      if (crossTop > y + 1) add(`C ${xa} ${(y + crossTop) / 2 - 30}, ${xa + (side ? 10 : -10)} ${(y + crossTop) / 2 + 30}, ${xa} ${crossTop}`, xa, crossTop);
       mark(crossTop - vh * 0.25);
       const name = dir < 0 ? '' : i === stops.length - 1 ? 'phone' : list.length ? list[wi++ % list.length] : '';
       const w = SIG_GLYPHS[name];
@@ -100,32 +117,34 @@ function drawSignature(svg: SVGSVGElement, words: () => string[]) {
       if (w && s2 >= 0.025) {
         const ox = (W - w.w * s2) / 2, oy = (wTop + wBot) / 2 + 260 * s2, word = place(w.d, s2, ox, oy);
         const [sx, sy, ex, ey] = ends(word);
-        d += ` C ${xa} ${mid}, ${sx - 90} ${sy}, ${sx} ${sy} ${word} C ${ex + 90} ${ey}, ${xb} ${mid}, ${xb} ${crossEnd}`;
+        add(`C ${xa} ${mid}, ${sx - 90} ${sy}, ${sx} ${sy} ${word} C ${ex + 90} ${ey}, ${xb} ${mid}, ${xb} ${crossEnd}`, xb, crossEnd);
         mark(Math.max(crossEnd + vh * 0.1, marks[marks.length - 1].k + vh * 0.3));
       } else if (crossEnd - crossTop < 70) {
         // too little room for a loop: a plain S-curve inside the gap
-        d += ` C ${xa} ${mid}, ${xb} ${mid}, ${xb} ${crossEnd}`;
+        add(`C ${xa} ${mid}, ${xb} ${mid}, ${xb} ${crossEnd}`, xb, crossEnd);
         mark(Math.max(crossEnd + vh * 0.1, marks[marks.length - 1].k + vh * 0.1));
       } else {
         // a small cursive loop in the middle of the crossing
-        d += ` C ${xa} ${mid}, ${mx - dir * 120} ${mid}, ${mx} ${mid}`;
-        d += ` C ${mx + dir * 40} ${mid}, ${mx + dir * 40} ${mid - 34}, ${mx + dir * 18} ${mid - 34} C ${mx - dir * 4} ${mid - 34}, ${mx - dir * 2} ${mid}, ${mx + dir * 30} ${mid + 4}`;
-        d += ` C ${mx + dir * 120} ${mid + 8}, ${xb} ${mid}, ${xb} ${crossEnd}`;
+        add(`C ${xa} ${mid}, ${mx - dir * 120} ${mid}, ${mx} ${mid}`
+          + ` C ${mx + dir * 40} ${mid}, ${mx + dir * 40} ${mid - 34}, ${mx + dir * 18} ${mid - 34} C ${mx - dir * 4} ${mid - 34}, ${mx - dir * 2} ${mid}, ${mx + dir * 30} ${mid + 4}`
+          + ` C ${mx + dir * 120} ${mid + 8}, ${xb} ${mid}, ${xb} ${crossEnd}`, xb, crossEnd);
         mark(Math.max(crossEnd + vh * 0.1, marks[marks.length - 1].k + vh * 0.15));
       }
       side = ns; y = crossEnd;
     });
     const endY = Math.max(y + 40, stops[stops.length - 1].contentBottom);
-    d += ` C ${xs[side]} ${(y + endY) / 2}, ${xs[side] + (side ? 4 : -4)} ${endY - 20}, ${xs[side]} ${endY}`;
+    add(`C ${xs[side]} ${(y + endY) / 2}, ${xs[side] + (side ? 4 : -4)} ${endY - 20}, ${xs[side]} ${endY}`, xs[side], endY);
     mark(endY - vh * 0.25);
+    // All reads are done: only now write to the SVG, so the build forces a single layout.
+    svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
     guide.setAttribute('d', d);
-    L = guide.getTotalLength();
+    L = total;
     // Between two marks the tip moves along curves and words, so re-apply the 40–100% clamp every ~120px of path.
     const dense: typeof marks = [marks[0]];
     for (let i = 1; i < marks.length; i++) {
       const a = marks[i - 1], b = marks[i], n = Math.max(1, Math.ceil((b.len - a.len) / 120));
       for (let j = 1; j <= n; j++) {
-        const len = a.len + ((b.len - a.len) * j) / n, tipY = guide.getPointAtLength(len).y;
+        const len = a.len + ((b.len - a.len) * j) / n, tipY = pointAt(len).y;
         const k = Math.min(tipY + vh * 0.28, Math.max(tipY - vh * 0.28, a.k + ((b.k - a.k) * j) / n));
         dense.push({ len, k: Math.max(k, dense[dense.length - 1].k + 1) });
       }
@@ -147,6 +166,9 @@ function drawSignature(svg: SVGSVGElement, words: () => string[]) {
     raf = 0;
     if (still) { parts.forEach((q) => { q.el.style.strokeDashoffset = '0'; }); nib.style.display = 'none'; return; }
     if (!marks.length) return;
+    // The page grew or shrank since the last build (an island below hydrated, a form step opened): rebuild now rather
+    // than after the resize debounce, so the pen never lags at a stale position. A build costs a few milliseconds.
+    if (Math.abs(host.scrollHeight - builtH) > 2) { build(); return; }
     const t = innerHeight * 0.7 - host.getBoundingClientRect().top;
     let len = L;
     // At the very bottom of the page the signature is always complete.
@@ -156,7 +178,7 @@ function drawSignature(svg: SVGSVGElement, words: () => string[]) {
       if (t < b.k) { len = t <= a.k ? a.len : a.len + (b.len - a.len) * (t - a.k) / (b.k - a.k); break; }
     }
     parts.forEach((q) => { q.el.style.strokeDashoffset = String(q.len + 1 - Math.min(q.len + 1, Math.max(0, len - q.start))); });
-    const pt = guide.getPointAtLength(len);
+    const pt = pointAt(len);
     nib.setAttribute('cx', String(pt.x)); nib.setAttribute('cy', String(pt.y));
     svg.classList.toggle('is-drawing', len > 1 && len < L - 1);
   };

@@ -47,10 +47,13 @@ export class Seo {
     this.meta.updateTag({ property: 'og:locale', content: LOCALE_OG[locale] });
     this.meta.updateTag({ name: 'twitter:card', content: 'summary_large_image' });
 
-    this.head.querySelectorAll('link[rel="canonical"], link[rel="alternate"][hreflang], link[data-font], script[data-ld]').forEach((n) => n.remove());
-    // Preload only the two font files this language needs on first view.
-    for (const f of locale === 'en' ? ['literata-latin', 'inter-latin'] : ['literata-cyrillic', 'inter-cyrillic']) {
-      this.link({ rel: 'preload', href: `/fonts/${f}.woff2`, as: 'font', type: 'font/woff2', crossorigin: '', 'data-font': '' });
+    this.head.querySelectorAll('link[rel="canonical"], link[rel="alternate"][hreflang], script[data-ld]').forEach((n) => n.remove());
+    // Preload only the two font files this language needs on first view. Links already in the prerendered page are
+    // kept: removing and re-adding them at hydration made the browser request the fonts a second time.
+    const fonts = (locale === 'en' ? ['literata-latin', 'inter-latin'] : ['literata-cyrillic', 'inter-cyrillic']).map((f) => `/fonts/${f}.woff2`);
+    this.head.querySelectorAll<HTMLLinkElement>('link[data-font]').forEach((n) => { if (!fonts.includes(n.getAttribute('href') ?? '')) n.remove(); });
+    for (const href of fonts) {
+      if (!this.head.querySelector(`link[data-font][href="${href}"]`)) this.link({ rel: 'preload', href, as: 'font', type: 'font/woff2', crossorigin: '', 'data-font': '' });
     }
     if (!page.noindex) {
       this.link({ rel: 'canonical', href: url });

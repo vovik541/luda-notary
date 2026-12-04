@@ -23,7 +23,7 @@ import { AreaMap } from '../shared/area-map';
         <div class="wrap hero-grid">
           <div class="hero-text">
             <h1><span lpEnter [order]="0">{{ t().hero.h1[0] }}</span>{{ ' ' }}<span lpEnter [order]="1">{{ t().hero.h1[1] }}</span></h1>
-            <p class="lede" lpEnter [order]="2">{{ t().hero.lede }}</p>
+            <p class="lede">{{ t().hero.lede }}</p>
             <div class="actions"><a class="btn btn-primary" href="#request">{{ t().cta.notary }}</a>@if (lda) { <a class="link" [href]="i18n.href('/document-assistance/') + '#inquiry'">{{ t().cta.lda }}</a> } @else { <a class="link" [href]="'tel:' + site.tel">{{ t().common.call }} {{ site.phone }}</a> }</div>
             <p class="small hero-note">{{ t().hero.note }}</p>
             <ul class="facts">@for (f of t().hero.facts; track f.t) { <li><strong>{{ f.t }}</strong>{{ f.d }}</li> }</ul>
@@ -32,7 +32,7 @@ import { AreaMap } from '../shared/area-map';
             <span class="ghost" aria-hidden="true" translate="no">Petruk</span>
             <span class="block" aria-hidden="true"></span>
             <span class="corner" aria-hidden="true"></span>
-            <img class="cut" lpEnter="rise" [order]="1" src="/img/liudmyla-cutout-desk.webp" width="1089" height="1364" [alt]="t().hero.portraitAlt" fetchpriority="high">
+            <img class="cut" lpEnter="rise" [order]="1" src="/img/liudmyla-cutout-desk.webp" srcset="/img/liudmyla-cutout-desk-480.webp 480w, /img/liudmyla-cutout-desk-600.webp 600w, /img/liudmyla-cutout-desk-720.webp 720w, /img/liudmyla-cutout-desk.webp 1089w" sizes="(max-width: 1100px) min(83vw, 620px), 580px" width="1089" height="1364" [alt]="t().hero.portraitAlt">
             <figcaption class="cred" [class.cred-two]="lda">
               <div><strong>{{ t().hero.cred[0] }}</strong><span>{{ t().hero.cred[1] }}</span><span>{{ t().hero.cred[2] }}</span></div>
               @if (lda) { <div><strong>{{ t().hero.ldaCred[0] }}</strong><span>{{ t().hero.ldaCred[1] }}</span><span>{{ t().hero.ldaCred[2] }}</span></div> }
@@ -63,7 +63,7 @@ import { AreaMap } from '../shared/area-map';
       </div></section>
 
       <section class="trust" aria-labelledby="t-h"><div class="wrap trust-grid">
-        <img class="trust-pic" src="/img/liudmyla-cutout-head.webp" width="480" height="584" [alt]="t().trust.alt" loading="lazy">
+        <img class="trust-pic" src="/img/liudmyla-cutout-head.webp" srcset="/img/liudmyla-cutout-head-240.webp 240w, /img/liudmyla-cutout-head.webp 480w" sizes="(max-width: 600px) 200px, (max-width: 1100px) 260px, 360px" width="480" height="584" [alt]="t().trust.alt" loading="lazy">
         <div>
           <h2 data-sig-stop id="t-h">{{ t().trust.h2 }}</h2>
           <p class="trust-name" translate="no">{{ t().trust.name }}</p>
