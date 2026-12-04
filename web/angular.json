@@ -52,7 +52,7 @@
               ],
               "outputHashing": "all",
               "define": {
-                "LDA_PUBLISHED": "false",
+                "LDA_PUBLISHED": "true",
                 "SITE_ENV": "\"production\"",
                 "SITE_URL": "\"https://www.mobilenotary-sacramento.com\"",
                 "TURNSTILE_SITE_KEY": "\"0x4AAAAAAGaVdOi2VocoktPF\""

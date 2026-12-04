@@ -39,7 +39,7 @@
 | Ключ | Значення | Для чого |
 |---|---|---|
 | `SITE_ENV` | `preview` або `production` | Режим сервера. У `production` без секретів форма відмовляє |
-| `LDA_PUBLISHED` | `true` / `false` | Чи показувати послуги Legal Document Assistant. На запуску `false` |
+| `LDA_PUBLISHED` | `true` / `false` | Чи показувати послуги Legal Document Assistant. Зараз `true` |
 | `RESEND_FROM_EMAIL` | `Mobile Notary Sacramento <appointment@notify.mobilenotary-sacramento.com>` | Від кого приходять листи. Домен підтверджений у Resend |
 | `RESEND_TO_EMAIL` | пошта Людмили | Куди приходять заявки й новий пароль |
 | `ADMIN_EMAIL` (необов'язково) | пошта | Куди слати новий пароль. Якщо не задано, піде на `RESEND_TO_EMAIL` |
@@ -62,12 +62,12 @@
 - **Форма заявки:** запит іде на `POST /api/request`, і сервер перевіряє його по черзі: приховане поле для ботів, токен із часом (`FORM_SECRET`), капчу (`TURNSTILE_SECRET_KEY`), потім самі дані. Після цього Resend надсилає лист Людмилі. Подвійне натискання не дає двох листів.
 - **Адмінка** `/admin/`: вхід логіном і паролем, сесія живе 30 днів. Після 10 невдалих спроб вхід блокується на 15 хвилин. «Забули пароль?» надсилає на пошту новий пароль, він діє одну годину.
 - **Короткі посилання** `/go/назва`: Людмила створює їх в адмінці для Instagram, візиток тощо. Кожен перехід рахується (без IP і cookies), а в листі із заявкою видно, звідки прийшла людина.
-- **Чернетка чи production:** чернетка (`npm run build`) закрита від Google і має плашку. Production (`npm run build:production`) індексується, генерує `sitemap.xml` і ховає LDA.
+- **Чернетка чи production:** чернетка (`npm run build`) закрита від Google і має плашку. Production (`npm run build:production`) індексується і генерує `sitemap.xml`; LDA показується (`LDA_PUBLISHED` `true`).
 
 ## Запуск: з чернетки в production
 
 Змінити все одночасно:
-1. У `web/wrangler.jsonc`: `"SITE_ENV": "production"`, `"LDA_PUBLISHED": "false"`.
+1. У `web/wrangler.jsonc`: `"SITE_ENV": "production"`, `"LDA_PUBLISHED": "true"`.
 2. У Pages → Settings → Build: команда `npm run build:production`.
 3. Переконатися, що всі 4 секрети на місці, а домен сайту є у віджеті Turnstile.
 4. Custom domains: `www.mobilenotary-sacramento.com` як основний, плюс редірект із кореневого домену на `www`.

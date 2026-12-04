@@ -47,11 +47,11 @@ For local testing, put the same secrets in a `web/.dev.vars` file (it is ignored
 
 ## Draft or production
 
-The site runs in **production** since December 3, 2026: indexable by Google, main address `https://www.mobilenotary-sacramento.com` (the bare domain redirects there), Legal Document Assistant pages hidden.
+The site runs in **production** since December 3, 2026: indexable by Google, main address `https://www.mobilenotary-sacramento.com` (the bare domain redirects there), Legal Document Assistant pages shown (`LDA_PUBLISHED` `"true"`, also in the production build).
 
-To build a draft instead (hidden from Google, LDA pages shown), reverse these together:
+To build a draft instead (hidden from Google), reverse these together:
 
-1. In `web/wrangler.jsonc`, set `SITE_ENV` to `"preview"` and `LDA_PUBLISHED` to `"true"`.
+1. In `web/wrangler.jsonc`, set `SITE_ENV` to `"preview"`.
 2. In Cloudflare, change the Pages build command to `npm run build`.
 
 Production refuses to send forms unless all four secrets are set.

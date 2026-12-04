@@ -192,3 +192,10 @@
   .enter { animation: lp-enter-up .9s cubic-bezier(.2,.7,.2,1) backwards; }
   .enter-rise { animation-name: lp-enter-rise; }
 }
+/* Home hero: the owner's two-part intro (mobile notary, then LDA by appointment) in place of a single lede. */
+.hero-intro { margin: 26px 0 30px; max-width: 34em; font-size: clamp(17px, 1.25vw, 19px); color: var(--muted); }
+.hero-intro h2 { font: 600 15px/1.4 var(--sans); letter-spacing: 0; color: var(--gold-t); margin: 18px 0 4px; }
+.hero-intro h2:first-child { margin-top: 0; }
+.hero-intro p { margin: 0 0 6px; }
+.hero-addr { list-style: none; padding: 0 0 0 14px; margin: 6px 0 8px; border-left: 2px solid var(--gold); color: var(--ink); }
+@media (max-width: 760px) { .hero-intro { margin: 18px 0 22px; } }

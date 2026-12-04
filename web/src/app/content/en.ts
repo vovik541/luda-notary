@@ -58,7 +58,7 @@ export const en = {
   },
   hero: {
     h1: ['Mobile notary in', 'Greater Sacramento'],
-    lede: 'Liudmyla Petruk, California Notary Public and registered Legal Document Assistant, comes to your home, office or another agreed place. Ask in English, Ukrainian or Russian.',
+    intro: { notaryH: 'Mobile Notary Services', notary: 'I’m Liudmyla Petruk, a California Notary Public. For mobile notary appointments, I can meet you at your home, office, or another location we agree on.', ldaH: 'Legal Document Assistant (LDA) Services', lda: 'I’m a Legal Document Assistant registered in Sacramento County. I meet with LDA clients by appointment only at either of these Sacramento locations:', confirm: 'I’ll confirm the location when we schedule your appointment.', langs: 'You’re welcome to contact me in English, Ukrainian, or Russian.' },
     facts: [
       { t: 'Mobile notary', d: 'Home, office or an agreed place' },
       { t: 'EN · УКР · РУС', d: 'Ask in your language' },
@@ -92,7 +92,7 @@ export const en = {
   ways: {
     h2: 'Where we meet',
     mobile: { t: 'Notary: I come to you', d: 'Homes, offices and other agreed locations around Sacramento. Send your ZIP code and I confirm the total before you book.' },
-    office: { t: 'Document assistance: by appointment', d: 'I meet LDA clients by appointment at {address}. Please contact me to arrange a time before visiting.' },
+    office: { t: 'Document assistance: by appointment', d: 'By appointment only, at 2117 Cottage Way, Sacramento, CA 95825 or 5299 Auburn Blvd, Sacramento, CA 95841. I’ll confirm the location when we schedule your appointment.' },
   },
   trust: {
     h2: 'Commission and registration',
@@ -240,7 +240,7 @@ export const en = {
     contactPrefs: ['Phone call', 'Text message', 'Email'],
     lda: {
       h2: 'Ask about document help',
-      intro: 'Describe what you need. Liudmyla replies with what she can and cannot do, and a written quote. Appointments at 2117 Cottage Way, Sacramento.',
+      intro: 'Describe what you need. Liudmyla replies with what she can and cannot do, and a written quote. Appointments at 2117 Cottage Way or 5299 Auburn Blvd, Sacramento.',
       docType: 'Form you have chosen',
       docTypePlaceholder: 'e.g. the name or number of the form',
       descriptionPlaceholder: 'Short description, deadline if any',
@@ -276,7 +276,7 @@ export const en = {
     mobileH: 'Mobile notary appointments',
     mobile: 'I travel to homes, offices and other agreed locations in the Greater Sacramento area. Send me your ZIP code for a travel quote.',
     officeH: 'Legal document assistant appointments',
-    office: 'I meet with clients by appointment at 2117 Cottage Way, Sacramento, CA 95825. Please contact me to arrange a time before visiting.',
+    office: 'I meet with LDA clients by appointment only at either of these Sacramento locations: 2117 Cottage Way, Sacramento, CA 95825 or 5299 Auburn Blvd, Sacramento, CA 95841. I’ll confirm the location when we schedule your appointment.',
     hoursH: 'Hours',
     writeH: 'Email',
   },
@@ -317,7 +317,7 @@ export const en = {
     pricingH2: 'Pricing',
     pricing: 'Every engagement is quoted in a written contract before work begins. Document-assistance fees are separate from notary fees.',
     whereH2: 'Where we meet',
-    where: 'By appointment at 2117 Cottage Way, Sacramento, CA 95825. Please contact me to arrange a time before visiting.',
+    where: 'By appointment only, at 2117 Cottage Way, Sacramento, CA 95825 or 5299 Auburn Blvd, Sacramento, CA 95841. I’ll confirm the location when we schedule your appointment.',
     disclosureH2: 'Disclosures',
     disclosure: 'I am not an attorney. I can only provide self help services at your specific direction. I do not provide legal advice, select legal forms, or represent clients in legal proceedings.',
     registration: 'Liudmyla Petruk · Registered Legal Document Assistant · {county} Registration No. {number} · Expires {expires}',
@@ -325,7 +325,7 @@ export const en = {
     faq: [
       { q: 'Is this legal advice?', a: 'No. Document assistance is a self-help service at your specific direction. For advice on your rights or which document you need, please speak with an attorney.' },
       { q: 'How is it priced?', a: 'You receive a written contract with the price and scope before any work starts. It is separate from notary fees.' },
-      { q: 'Where do we meet?', a: 'By appointment at 2117 Cottage Way, Sacramento. Please contact me to arrange a time before visiting.' },
+      { q: 'Where do we meet?', a: 'By appointment only, at 2117 Cottage Way or 5299 Auburn Blvd in Sacramento. I’ll confirm the location when we schedule your appointment.' },
       { q: 'Can I cancel?', a: 'Your cancellation rights are stated in the written contract you receive before work begins.' },
     ],
   },

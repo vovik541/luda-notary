@@ -3,7 +3,7 @@ import { Shell } from './layout/shell';
 import { loadDict } from './core/i18n';
 
 // The same page set under each locale: EN at the root, UK under /uk/, RU under /ru/.
-// Document assistance is routed only when LDA_PUBLISHED is true (draft/preview builds); production omits it.
+// Document assistance is routed only when LDA_PUBLISHED is true.
 const pages: Routes = [
   { path: '', loadComponent: () => import('./pages/home').then((m) => m.Home) },
   { path: 'notary', loadComponent: () => import('./pages/notary').then((m) => m.NotaryPage) },

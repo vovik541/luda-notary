@@ -73,6 +73,7 @@ writeFileSync(join(out, '_headers'), `/*
   Strict-Transport-Security: max-age=31536000; includeSubDomains
   Referrer-Policy: strict-origin-when-cross-origin
   X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
   Permissions-Policy: camera=(), microphone=(), geolocation=(), interest-cohort=()
   Cache-Control: public, max-age=0, must-revalidate${env === 'preview' ? '\n  X-Robots-Tag: noindex, nofollow' : ''}
 /*.js

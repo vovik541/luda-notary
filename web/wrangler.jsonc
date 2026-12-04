@@ -4,8 +4,8 @@
 // (RESEND_API_KEY, TURNSTILE_SECRET_KEY, FORM_SECRET, ADMIN_INITIAL_PASSWORD). Locally: .dev.vars (git-ignored).
 //
 // The vars below are the API's runtime mode and must match the build. The site is live: SITE_ENV "production",
-// LDA_PUBLISHED "false", and the Pages build command is `npm run build:production`. For a draft, set "preview" and
-// "true" and switch the build command back to `npm run build`.
+// LDA_PUBLISHED "true", and the Pages build command is `npm run build:production`. For a draft, set SITE_ENV "preview" and
+// switch the build command back to `npm run build`.
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "liudmyla-petruk-notary",
@@ -13,7 +13,7 @@
   "compatibility_date": "2026-10-01",
   "vars": {
     "SITE_ENV": "production",
-    "LDA_PUBLISHED": "false",
+    "LDA_PUBLISHED": "true",
     // Not secret: the sender (domain verified in Resend) and the inbox for requests and password resets.
     "RESEND_FROM_EMAIL": "Mobile Notary Sacramento <appointment@notify.mobilenotary-sacramento.com>",
     "RESEND_TO_EMAIL": "mila.petruk.ca@gmail.com"

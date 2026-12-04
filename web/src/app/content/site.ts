@@ -9,10 +9,12 @@ export const SITE = {
   google: 'https://g.page/r/CTb1cQGUE5RGEAI',
   googleReview: 'https://g.page/r/CTb1cQGUE5RGEAI/review',
   commission: { number: '2538244', expires: '2029-11-06' },
-  // Owner-provided (brief, Nov 2026); production keeps LDA pages off until checked against the county list (plan §15 Q2).
+  // Owner-provided (brief, Nov 2026); confirmed by the owner for the live site in Dec 2026.
   lda: { county: 'Sacramento County', number: '2026-004', expires: '2028-04-23' },
   // LDA appointments only; notary work is mobile.
   office: { street: '2117 Cottage Way', city: 'Sacramento', region: 'CA', zip: '95825' },
+  // Where LDA clients are met, by appointment only (owner, Dec 2026); the location is confirmed when booking.
+  ldaOffices: ['2117 Cottage Way, Sacramento, CA 95825', '5299 Auburn Blvd, Sacramento, CA 95841'],
   // Mobile travel fee, measured as one-way driving distance from the base.
   travel: { base: 'Loomis', flat: 40, flatMiles: 10, perMile: '1.50' },
   hours: [

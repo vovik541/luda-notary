@@ -23,7 +23,17 @@ import { AreaMap } from '../shared/area-map';
         <div class="wrap hero-grid">
           <div class="hero-text">
             <h1><span lpEnter [order]="0">{{ t().hero.h1[0] }}</span>{{ ' ' }}<span lpEnter [order]="1">{{ t().hero.h1[1] }}</span></h1>
-            <p class="lede">{{ t().hero.lede }}</p>
+            <div class="hero-intro">
+              <h2>{{ t().hero.intro.notaryH }}</h2>
+              <p>{{ t().hero.intro.notary }}</p>
+              @if (lda) {
+                <h2>{{ t().hero.intro.ldaH }}</h2>
+                <p>{{ t().hero.intro.lda }}</p>
+                <ul class="hero-addr" translate="no">@for (a of site.ldaOffices; track a) { <li>{{ a }}</li> }</ul>
+                <p>{{ t().hero.intro.confirm }}</p>
+              }
+              <p>{{ t().hero.intro.langs }}</p>
+            </div>
             <div class="actions"><a class="btn btn-primary" href="#request">{{ t().cta.notary }}</a>@if (lda) { <a class="link" [href]="i18n.href('/document-assistance/') + '#inquiry'">{{ t().cta.lda }}</a> } @else { <a class="link" [href]="'tel:' + site.tel">{{ t().common.call }} {{ site.phone }}</a> }</div>
             <p class="small hero-note">{{ t().hero.note }}</p>
             <ul class="facts">@for (f of t().hero.facts; track f.t) { <li><strong>{{ f.t }}</strong>{{ f.d }}</li> }</ul>
@@ -136,7 +146,7 @@ export class Home {
   ];
   protected readonly waysMobile = this.i18n.fmt(this.t().ways.mobile.d, { flat: SITE.travel.flat, miles: SITE.travel.flatMiles, base: SITE.travel.base, perMile: SITE.travel.perMile });
   protected readonly contact = this.i18n.fmt(this.t().trust.contact, { phone: SITE.phone });
-  protected readonly waysOffice = this.i18n.fmt(this.t().ways.office.d, { address: `${SITE.office.street}, ${SITE.office.city}, ${SITE.office.region} ${SITE.office.zip}` });
+  protected readonly waysOffice = this.t().ways.office.d;
   protected readonly sac = CITIES.filter((c) => c.county === 'sacramento');
   protected readonly placer = CITIES.filter((c) => c.county === 'placer');
   protected readonly faq = [...this.t().faq.items.slice(0, 4), ...(this.lda ? [this.t().faq.ldaItem] : []), this.t().faq.moreItem, ...this.t().faq.items.slice(4)];
