@@ -10,7 +10,8 @@ function keep(items: readonly LegalText[] | undefined): string[] {
   return (items ?? []).flatMap((x) => (typeof x === 'string' ? [x] : LDA_PUBLISHED ? [x.lda] : x.else ? [x.else] : []));
 }
 
-/** Privacy, terms and the legal disclaimer (route data `kind`). Draft text pending legal review.
+/** Privacy, terms, the legal disclaimer and accessibility (route data `kind`). The UK and RU versions say they are
+ *  translations and that the English original applies, with a link to it.
  *  Sections marked `lda`, and LDA-only sentences, appear only while document assistance is published; terms are numbered after filtering. */
 @Component({
   selector: 'lp-legal',
@@ -22,7 +23,7 @@ function keep(items: readonly LegalText[] | undefined): string[] {
         @if (kind === 'terms') { <p class="lede">{{ t().legal.termsUpdated }}</p> } @else if (kind === 'privacy') { <p class="lede">{{ t().legal.updated }}</p> } @else if (kind === 'accessibility') { <p class="lede">{{ t().legal.accessibilityReviewed }}</p> }
       </div></section>
       <section><div class="wrap split">
-        <div>@if (kind !== 'accessibility') { <span class="draft note-draft">{{ t().legal.reviewNote }}</span> }</div>
+        <div>@if (i18n.locale() !== 'en') { <p class="translation-note" role="note">{{ t().legal.translationNote }} <a [href]="i18n.href('/' + kind + '/', 'en')" hreflang="en">{{ t().legal.translationLink }}</a></p> }</div>
         <div class="prose legal">
           @for (para of intro; track $index) { <p>{{ para }}</p> }
           @for (s of sections; track s.h; let i = $index) {

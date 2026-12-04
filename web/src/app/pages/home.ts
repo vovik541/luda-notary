@@ -46,7 +46,7 @@ import { AreaMap } from '../shared/area-map';
         <div class="svc-cards">
           @for (c of cards; track c.key) {
             <article class="svc-card" lpReveal>
-              <p class="br-tag">{{ c.copy.tag }} @if (c.key === 'lda' && draft) { <span class="draft">{{ t().common.draft }}</span> }</p>
+              <p class="br-tag">{{ c.copy.tag }}</p>
               <h3>{{ c.copy.t }}</h3>
               <p>{{ c.copy.d }}</p>
               <p class="svc-price">{{ c.copy.price }}</p>
@@ -70,7 +70,7 @@ import { AreaMap } from '../shared/area-map';
           <h3 class="ledger-h">{{ t().trust.notaryH }}</h3>
           <dl class="ledger" lpReveal>@for (r of t().trust.notaryRows; track r.dt) { <div><dt>{{ r.dt }}</dt><dd>{{ r.dd }}</dd></div> }</dl>
           @if (lda) {
-            <h3 class="ledger-h">{{ t().trust.ldaH }} @if (draft) { <span class="draft">{{ t().common.draft }}</span> }</h3>
+            <h3 class="ledger-h">{{ t().trust.ldaH }}</h3>
             <dl class="ledger" lpReveal>@for (r of t().trust.ldaRows; track r.dt) { <div><dt>{{ r.dt }}</dt><dd>{{ r.dd }}</dd></div> }</dl>
             <p class="small">{{ t().trust.ldaAddress }}</p>
           }
@@ -92,7 +92,7 @@ import { AreaMap } from '../shared/area-map';
         <h2 data-sig-stop id="f-h">{{ t().fees.h2 }}</h2>
         <dl class="fee-list" lpReveal>
           @for (r of t().fees.notary.slice(0, 3); track r.dt) { <div><dt>{{ r.dt }}</dt><dd>{{ r.dd }}</dd></div> }
-          @if (lda) { <div><dt>{{ t().fees.lda.dt }} @if (draft) { <span class="draft">{{ t().common.draft }}</span> }</dt><dd>{{ t().fees.lda.dd }}</dd></div> }
+          @if (lda) { <div><dt>{{ t().fees.lda.dt }}</dt><dd>{{ t().fees.lda.dd }}</dd></div> }
           <div><dt>{{ t().fees.quotes.dt }}</dt><dd>{{ t().fees.quotes.dd }}</dd></div>
           @for (r of t().fees.notary.slice(3); track r.dt) { <div><dt>{{ r.dt }}</dt><dd>{{ r.dd }}</dd></div> }
         </dl>
@@ -128,7 +128,6 @@ export class Home {
   protected readonly t = this.i18n.t;
   protected readonly site = SITE;
   protected readonly lda = LDA_PUBLISHED;
-  protected readonly draft = SITE_ENV !== 'production';
   protected readonly cards = [
     { key: 'notary', copy: this.t().services.items.notary, page: this.i18n.href('/notary/'), cta: '#request', ctaLabel: this.t().cta.notary },
     ...(this.lda ? [{ key: 'lda', copy: this.t().services.items.lda, page: this.i18n.href('/document-assistance/'), cta: this.i18n.href('/document-assistance/') + '#inquiry', ctaLabel: this.t().cta.lda }] : []),

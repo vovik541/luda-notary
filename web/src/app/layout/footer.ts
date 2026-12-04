@@ -35,7 +35,7 @@ import { SITE } from '../content/site';
       }
       <div class="foot-bar">
         <p>{{ t().footer.rights }} · <span class="foot-links"><a [href]="i18n.href('/privacy/')">{{ t().footer.privacy }}</a><a [href]="i18n.href('/terms/')">{{ t().footer.terms }}</a><a [href]="i18n.href('/disclaimer/')">{{ t().footer.disclaimer }}</a><a [href]="i18n.href('/accessibility/')">{{ t().footer.accessibility }}</a></span></p>
-        <p>{{ t().footer.credit }} <span translate="no">ReIskra</span> · <span translate="no">Volodymyr Khymych</span></p>
+        <p>{{ t().footer.credit }} <a href="https://reiskra.com/" rel="noopener" target="_blank" translate="no">ReIskra</a> · <span translate="no">Volodymyr Khymych</span></p>
       </div>
       <p class="foot-credit">Portrait: Liudmyla Petruk. Fonts: Literata, Inter; the scroll line is written in EMS Allure (SIL Open Font License). <a href="/licenses/third-party-javascript.txt">Licences</a></p>
     </div></footer>

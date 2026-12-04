@@ -13,7 +13,6 @@ import { Footer } from './footer';
   imports: [RouterOutlet, Header, Footer],
   template: `
     <a class="skip" href="#main">{{ t().common.skip }}</a>
-    @if (preview) { <div class="proto-bar" role="note"><span>{{ t().common.previewBar }}</span></div> }
     <lp-header />
     <router-outlet />
     <lp-footer />
@@ -30,7 +29,6 @@ export class Shell {
   protected readonly i18n = inject(I18n);
   protected readonly site = SITE;
   protected readonly t = this.i18n.t;
-  protected readonly preview = SITE_ENV !== 'production';
 
   protected readonly barOn = signal(false);
 

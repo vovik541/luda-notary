@@ -32,9 +32,6 @@ export const en = {
     close: 'Close',
     call: 'Call',
     language: 'Language:',
-    previewBar: 'Preview · not the published website · forms do not send email until configured',
-    draftBar: 'Internal draft · not for publication until the LDA registration is checked against the county list',
-    draft: 'Internal draft',
     home: 'Home',
     learnMore: 'Service details',
     stars: 'Rated 5 out of 5',
@@ -452,7 +449,6 @@ export const en = {
     },
   },
   legal: {
-    reviewNote: "Draft · pending legal review",
     updated: "Effective date: November 28, 2026 · Last updated: November 28, 2026",
     privacy: [
       { h: "Who we are", p: ["This policy explains how Liudmyla Petruk, a California Notary Public serving Greater Sacramento (“I”, “we”, “us”), collects, uses and protects personal information through this website and when you contact us by phone, text or email.", "Questions about this policy: mila.petruk.ca@gmail.com or +1 (916) 301-3829."] },
@@ -471,6 +467,8 @@ export const en = {
     ] as LegalSection[],
     termsUpdated: "Effective date: November 29, 2026 · Last updated: November 29, 2026",
     accessibilityReviewed: 'Last reviewed: December 1, 2026',
+    translationNote: "This is a translation of the English version, provided for convenience. The English original is the legally binding text; if the two differ, the English version applies.",
+    translationLink: "Read the English version",
     termsIntro: [{"lda":"These Terms and Conditions govern the use of this website and the services provided by Liudmyla Petruk, a California commissioned Notary Public and registered Legal Document Assistant.","else":"These Terms and Conditions govern the use of this website and the services provided by Liudmyla Petruk, a California commissioned Notary Public."},"By scheduling an appointment or engaging my services, you agree to the applicable terms outlined below, subject to any separate written service agreement and your rights under California law."] as LegalText[],
     terms: [
       { h: "Scope of services", p: ["I provide the following services:"], list: ["Mobile Notary Public services","Apostille and authentication assistance","Certified document translation",{"lda":"Legal Document Assistant (LDA) services"}], after: ["Services are provided by appointment and are subject to availability, applicable legal requirements, and the specific nature of each request."] },

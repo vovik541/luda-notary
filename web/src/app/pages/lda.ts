@@ -8,13 +8,12 @@ import { InquiryForm } from '../shared/inquiry-form';
 
 /**
  * Legal document assistance (LDA). Only routed when LDA_PUBLISHED is true. The registration line (name, county,
- * number, expiry) is part of the required disclosures; draft builds also carry the "Internal draft" bar.
+ * number, expiry) is part of the required disclosures.
  */
 @Component({
   selector: 'lp-lda',
   imports: [Reveal, FaqChat, InquiryForm],
   template: `
-    @if (draft) { <div class="proto-bar" role="note"><span>{{ t().common.draftBar }}</span></div> }
     <main id="main">
       <section class="page-head"><div class="wrap">
         <p class="crumb"><a [href]="i18n.href('/')">{{ t().common.home }}</a> / {{ t().ldaPage.h1 }}</p>

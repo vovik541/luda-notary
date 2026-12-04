@@ -30,7 +30,8 @@
 .prose.legal ul { margin: 0 0 16px; padding-left: 1.2em; }
 .prose.legal li { margin: 0 0 10px; }
 .prose.legal li::marker { color: var(--gold); }
-.note-draft { display: inline-block; margin: 0 0 18px; }
+.translation-note { margin: 0 0 18px; padding: 2px 0 2px 14px; border-left: 2px solid var(--gold); font-size: 15px; color: var(--muted); max-width: 40ch; }
+.translation-note a { display: inline-block; padding: 4px 0; color: var(--ink); text-decoration: underline; text-underline-offset: 2px; }
 .disclosure { padding: 22px 24px; background: #fff; border: 1px solid var(--line); }
 .disclosure p:last-child { margin: 0; }
 .city-list { columns: 3; column-gap: 32px; margin: 0; padding: 0; list-style: none; }
@@ -181,3 +182,5 @@
 .chat-log:focus-visible { outline: 2px solid var(--navy); outline-offset: -2px; }
 /* Footer "Licences": not by color alone (WCAG 1.4.1) and a 24 px tap target (2.5.8) */
 .foot-credit a { display: inline-block; padding: 6px 0; text-decoration: underline; text-underline-offset: 2px; }
+/* Designer credit link: underlined so it reads as a link, not plain text (WCAG 1.4.1) */
+.foot-bar p:last-child a { text-decoration: underline; text-underline-offset: 2px; }

@@ -28,7 +28,7 @@ import { Reveal } from '../shared/motion';
         <h3 class="ledger-h">{{ t().trust.notaryH }}</h3>
         <dl class="ledger">@for (r of t().trust.notaryRows; track r.dt) { <div><dt>{{ r.dt }}</dt><dd>{{ r.dd }}</dd></div> }</dl>
         @if (lda) {
-          <h3 class="ledger-h">{{ t().trust.ldaH }} @if (draft) { <span class="draft">{{ t().common.draft }}</span> }</h3>
+          <h3 class="ledger-h">{{ t().trust.ldaH }}</h3>
           <dl class="ledger">@for (r of t().trust.ldaRows; track r.dt) { <div><dt>{{ r.dt }}</dt><dd>{{ r.dd }}</dd></div> }</dl>
           <p class="small">{{ t().trust.ldaAddress }}</p>
         }
@@ -44,7 +44,6 @@ export class AboutPage {
   protected readonly t = this.i18n.t;
   protected readonly p = this.t().aboutPage;
   protected readonly lda = LDA_PUBLISHED;
-  protected readonly draft = SITE_ENV !== 'production';
   protected readonly contact = this.i18n.fmt(this.t().trust.contact, { phone: SITE.phone });
   constructor() {
     const t = this.t();
