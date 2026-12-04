@@ -45,10 +45,13 @@ Secrets are never kept in this repository. They are set in Cloudflare (Pages pro
 
 For local testing, put the same secrets in a `web/.dev.vars` file (it is ignored by git).
 
-## Going live (draft → production)
+## Draft or production
 
-The site currently runs as a draft. To launch, change these together:
+The site runs in **production** since December 3, 2026: indexable by Google, main address `https://www.mobilenotary-sacramento.com` (the bare domain redirects there), Legal Document Assistant pages hidden.
 
-1. In `web/wrangler.jsonc`, set `SITE_ENV` to `"production"` and `LDA_PUBLISHED` to `"false"`.
-2. In Cloudflare, change the Pages build command to `npm run build:production`.
-3. Make sure all four secrets are set: production refuses to send forms without them.
+To build a draft instead (hidden from Google, LDA pages shown), reverse these together:
+
+1. In `web/wrangler.jsonc`, set `SITE_ENV` to `"preview"` and `LDA_PUBLISHED` to `"true"`.
+2. In Cloudflare, change the Pages build command to `npm run build`.
+
+Production refuses to send forms unless all four secrets are set.
