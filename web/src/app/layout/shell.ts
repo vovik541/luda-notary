@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, afterNextRender, inject, signal } from '@angular/core';
 import { ActivatedRoute, RouterOutlet } from '@angular/router';
+import { Seo } from '../core/seo';
 import { I18n } from '../core/i18n';
 import { SITE } from '../content/site';
 import type { Locale } from '../core/locale';
@@ -13,8 +14,9 @@ import { Footer } from './footer';
   imports: [RouterOutlet, Header, Footer],
   template: `
     <a class="skip" href="#main">{{ t().common.skip }}</a>
-    <lp-header />
+    @if (seo.path() !== '/card/') { <lp-header /> }
     <router-outlet />
+    @if (seo.path() !== '/card/') {
     <lp-footer />
     <!-- Phones: a small text/call pill. It appears only after the first screen and hides while a form,
          the contact block or the footer is on screen, since those carry their own buttons. -->
@@ -22,10 +24,12 @@ import { Footer } from './footer';
       <a [href]="'sms:' + site.tel">{{ t().request.text }}</a>
       <a class="mbar-call" [href]="'tel:' + site.tel">{{ t().common.call }}</a>
     </nav>
+    }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Shell {
+  protected readonly seo = inject(Seo);
   protected readonly i18n = inject(I18n);
   protected readonly site = SITE;
   protected readonly t = this.i18n.t;

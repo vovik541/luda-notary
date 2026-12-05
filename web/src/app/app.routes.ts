@@ -11,6 +11,7 @@ const pages: Routes = [
   { path: 'apostille', loadComponent: () => import('./pages/services').then((m) => m.ApostillePage) },
   { path: 'certified-translation', loadComponent: () => import('./pages/services').then((m) => m.TranslationPage) },
   { path: 'about', loadComponent: () => import('./pages/about').then((m) => m.AboutPage) },
+  { path: 'card', loadComponent: () => import('./pages/business-card').then((m) => m.BusinessCardPage) },
   { path: 'contact', loadComponent: () => import('./pages/contact').then((m) => m.ContactPage) },
   { path: 'reviews', loadComponent: () => import('./pages/reviews').then((m) => m.ReviewsPage) },
   { path: 'service-area', loadComponent: () => import('./pages/area').then((m) => m.AreaPage) },

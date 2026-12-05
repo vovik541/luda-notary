@@ -11,7 +11,8 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, s
 import { dirname, join, relative } from 'node:path';
 import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
-import { CITIES } from '../src/app/content/site.ts';
+import QRCode from 'qrcode';
+import { CITIES, SITE } from '../src/app/content/site.ts';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const out = join(root, 'dist', 'site', 'browser');
@@ -21,6 +22,24 @@ const defines = angular.projects.site.architect.build.configurations[env].define
 const SITE_URL = JSON.parse(defines.SITE_URL);
 const fail = (m) => { console.error(`postbuild failed: ${m}`); process.exit(1); };
 if (!existsSync(join(out, 'index.html'))) fail('run ng build first');
+
+// Digital card assets: generated for the current build environment.
+for (const [locale, prefix] of [['en', ''], ['uk', '/uk'], ['ru', '/ru']]) {
+  const url = SITE_URL + prefix + '/card/';
+  const qr = QRCode.create(url, { errorCorrectionLevel: 'M' });
+  const n = qr.modules.size;
+  const svg = await QRCode.toString(url, { type: 'svg', errorCorrectionLevel: 'M', margin: 4, color: { dark: '#000000', light: '#ffffff' } });
+  mkdirSync(join(out, 'img'), { recursive: true });
+  writeFileSync(join(out, 'img', 'card-qr-' + locale + '.svg'), svg);
+  console.log('card QR ' + locale + ': ' + n + ' modules');
+}
+const escapeVcard = (v) => String(v).replaceAll('\\', '\\\\').replaceAll('\n', '\\n').replaceAll(';', '\\;').replaceAll(',', '\\,');
+writeFileSync(join(out, 'liudmyla-petruk.vcf'), [
+  'BEGIN:VCARD', 'VERSION:3.0', 'N:Petruk;Liudmyla;;;',
+  'FN:' + escapeVcard(SITE.name), 'TEL;TYPE=CELL:' + SITE.tel,
+  'EMAIL;TYPE=INTERNET:' + SITE.email, 'URL:' + SITE_URL + '/card/',
+  'END:VCARD', ''
+].join('\r\n'));
 
 // 1. 404 pages
 for (const prefix of ['', 'uk', 'ru']) {
