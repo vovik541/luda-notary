@@ -31,6 +31,7 @@ import { AreaMap } from '../shared/area-map';
                 <p>{{ t().hero.intro.lda }}</p>
                 <ul class="hero-addr" translate="no">@for (a of site.ldaOffices; track a) { <li>{{ a }}</li> }</ul>
                 <p>{{ t().hero.intro.confirm }}</p>
+                <div class="lda-notice" role="note" aria-labelledby="ldan-h"><h3 id="ldan-h">{{ t().hero.ldaNotice.h }}</h3>@for (l of t().hero.ldaNotice.p; track l) { <p>{{ l }}</p> }</div>
               }
               <p>{{ t().hero.intro.langs }}</p>
             </div>

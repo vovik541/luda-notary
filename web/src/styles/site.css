@@ -199,3 +199,10 @@
 .hero-intro p { margin: 0 0 6px; }
 .hero-addr { list-style: none; padding: 0 0 0 14px; margin: 6px 0 8px; border-left: 2px solid var(--gold); color: var(--ink); }
 @media (max-width: 760px) { .hero-intro { margin: 18px 0 22px; } }
+/* LDA notice (B&P 6408.5 wording) in the home hero and at the top of the LDA page; registration lines in the footer. */
+.lda-notice { margin: 14px 0 8px; padding: 14px 18px; background: var(--paper); border-left: 3px solid var(--gold); color: var(--ink); font-size: 16px; }
+.lda-notice h2, .lda-notice h3 { font: 600 15px/1.4 var(--sans); letter-spacing: 0; color: var(--ink); margin: 0 0 6px; }
+.lda-notice p { margin: 0 0 4px; }
+.lda-notice p:last-child { margin-bottom: 0; }
+.lda-notice-page { margin: 26px 0 0; max-width: 62ch; }
+.foot-reg span { display: block; }

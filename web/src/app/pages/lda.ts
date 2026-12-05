@@ -19,6 +19,7 @@ import { InquiryForm } from '../shared/inquiry-form';
         <p class="crumb"><a [href]="i18n.href('/')">{{ t().common.home }}</a> / {{ t().ldaPage.h1 }}</p>
         <h1>{{ t().ldaPage.h1 }}</h1>
         <p class="lede">{{ t().ldaPage.lede }}</p>
+        <div class="lda-notice lda-notice-page" role="note" aria-labelledby="ldan-h"><h2 id="ldan-h">{{ t().hero.ldaNotice.h }}</h2>@for (l of t().hero.ldaNotice.p; track l) { <p>{{ l }}</p> }</div>
       </div></section>
       <section class="page-sec" aria-labelledby="can-h"><div class="wrap split">
         <h2 id="can-h">{{ t().ldaPage.canH2 }}</h2>

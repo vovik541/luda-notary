@@ -28,7 +28,7 @@ import { SITE } from '../content/site';
         <div><p class="foot-h">{{ t().footer.hours }}</p><p>{{ t().common.hours }}<br>{{ t().common.weekends }}</p></div>
       </div>
       <p class="foot-legal">{{ t().footer.legal }}</p>
-      @if (lda) { <p class="foot-legal">{{ t().footer.ldaLegal }}</p> }
+      @if (lda) { <p class="foot-legal foot-reg">@for (l of t().footer.ldaLegal; track $index) { <span>{{ l }}</span> }</p> }
       @if (i18n.locale() !== 'en') {
         <!-- California notaries advertising in another language also state the notice in English (plan §11, to verify). -->
         <p class="foot-legal" lang="en">{{ enLegal }}</p>

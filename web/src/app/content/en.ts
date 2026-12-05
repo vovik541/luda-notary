@@ -59,6 +59,7 @@ export const en = {
   hero: {
     h1: ['Mobile notary in', 'Greater Sacramento'],
     intro: { notaryH: 'Mobile Notary Services', notary: 'I’m Mila Petruk, a California Notary Public. For mobile notary appointments, I can meet you at your home, office, or another location we agree on.', ldaH: 'Legal Document Assistant (LDA) Services', lda: 'I’m a Legal Document Assistant registered in Sacramento County. I meet with LDA clients by appointment only at either of these Sacramento locations:', confirm: 'I’ll confirm the location when we schedule your appointment.', langs: 'You’re welcome to contact me in English, Ukrainian, or Russian.' },
+    ldaNotice: { h: 'Important Notice About Legal Document Assistant Services', p: ['I am not an attorney. I can only provide self help services at your specific direction.', 'I cannot provide legal advice, select legal forms for you, or represent you in court.'] },
     facts: [
       { t: 'Mobile notary', d: 'Home, office or an agreed place' },
       { t: 'EN · УКР · РУС', d: 'Ask in your language' },
@@ -288,7 +289,7 @@ export const en = {
     textFirst: 'Text first',
     google: 'Google profile',
     legal: 'Liudmyla Petruk, California Notary Public · Commission No. 2538244 · Expires November 6, 2029 · Commissioned by the California Secretary of State. I am not an attorney and, therefore, cannot give legal advice about immigration or any other legal matters. California limits the notarial fee to $15 per signature (acknowledgment) or per person (jurat); travel and other fees are quoted and agreed in advance.',
-    ldaLegal: 'Liudmyla Petruk, Registered Legal Document Assistant · Sacramento County Registration No. 2026-004 · Expires April 23, 2028 · 2117 Cottage Way, Sacramento, CA 95825, by appointment only. I am not an attorney. I can only provide self help services at your specific direction.',
+    ldaLegal: ['Liudmyla Petruk, Registered Legal Document Assistant', 'Sacramento County · Registration No. 2026-004 · Expires April 23, 2028', '2117 Cottage Way, Sacramento, CA 95825 · +1 (916) 301-3829', 'I am not an attorney. I can only provide self help services at your specific direction.'],
     rights: '© 2026 Liudmyla Petruk',
     credit: 'Design & development:',
     privacy: 'Privacy',
