@@ -8,7 +8,7 @@ import { SITE } from '../content/site';
   template: `
     <footer class="foot"><div class="wrap">
       <div class="foot-grid">
-        <div class="foot-brand"><img src="/brand/monogram-gold.png" width="202" height="188" alt="" loading="lazy"><p class="foot-name" translate="no">{{ site.name }} <span>{{ site.tagline }}</span></p><p>{{ t().footer.tagline }}</p></div>
+        <div class="foot-brand"><img src="/brand/monogram-gold.png" width="202" height="188" alt="" loading="lazy"><p class="foot-name" translate="no">{{ i18n.locale() === 'en' ? site.name : site.fullName }} <span>{{ site.tagline }}</span></p><p>{{ t().footer.tagline }}</p></div>
         <nav [attr.aria-label]="t().footer.explore"><p class="foot-h">{{ t().footer.explore }}</p><ul>
           <li><a [href]="i18n.href('/notary/')">{{ t().nav.notary }}</a></li>
           @if (lda) { <li><a [href]="i18n.href('/document-assistance/')">{{ t().nav.lda }}</a></li> }
@@ -37,7 +37,7 @@ import { SITE } from '../content/site';
         <p>{{ t().footer.rights }} · <span class="foot-links"><a [href]="i18n.href('/privacy/')">{{ t().footer.privacy }}</a><a [href]="i18n.href('/terms/')">{{ t().footer.terms }}</a><a [href]="i18n.href('/disclaimer/')">{{ t().footer.disclaimer }}</a><a [href]="i18n.href('/accessibility/')">{{ t().footer.accessibility }}</a></span></p>
         <p>{{ t().footer.credit }} <a href="https://reiskra.com/" rel="noopener" target="_blank" translate="no">ReIskra</a> · <span translate="no">Volodymyr Khymych</span></p>
       </div>
-      <p class="foot-credit">Portrait: Liudmyla Petruk. Fonts: Literata, Inter; the scroll line is written in EMS Allure (SIL Open Font License). <a href="/licenses/third-party-javascript.txt">Licences</a></p>
+      <p class="foot-credit">Portrait: Mila Petruk. Fonts: Literata, Inter; the scroll line is written in EMS Allure (SIL Open Font License). <a href="/licenses/third-party-javascript.txt">Licences</a></p>
     </div></footer>
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,

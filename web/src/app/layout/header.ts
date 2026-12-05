@@ -10,7 +10,7 @@ import { SITE } from '../content/site';
   selector: 'lp-header',
   template: `
     <header class="top"><div class="wrap top-row">
-      <a class="brand" [href]="i18n.href('/')"><img src="/brand/monogram-gold.png" width="202" height="188" alt=""><span translate="no">{{ site.name }}<small>{{ site.tagline }}</small></span></a>
+      <a class="brand" [href]="i18n.href('/')"><img src="/brand/monogram-gold.png" width="202" height="188" alt=""><span translate="no">{{ i18n.locale() === 'en' ? site.name : site.fullName }}<small>{{ site.tagline }}</small></span></a>
       <nav class="nav" id="nav" [class.open]="open()" [attr.aria-label]="t().nav.services" (click)="onNavClick($event)">
         <a [href]="i18n.href('/about/')">{{ t().nav.about }}</a>
         <a [href]="i18n.href('/contact/')">{{ t().nav.contact }}</a>

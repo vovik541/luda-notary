@@ -1,6 +1,7 @@
 // Verified business facts. Anything not confirmed by the owner stays out, or behind a flag.
 export const SITE = {
-  name: 'Liudmyla Petruk',
+  // The owner goes by Mila (Dec 2026): English pages show 'Mila Petruk'; UK/RU and legal lines keep the full name.
+  name: 'Mila Petruk',
   fullName: 'Liudmyla Petruk',
   tagline: 'Notary & Document Help',
   phone: '+1 (916) 301-3829',

@@ -18,7 +18,7 @@ import { reducedMotion } from './motion';
 })
 export class SignatureLine {
   /** Words written on left-to-right crossings, in order; the phone number always ends the line. */
-  readonly words = input<string[]>(['Liudmyla', 'Petruk', 'Lp', 'Notary']);
+  readonly words = input<string[]>(['Petruk', 'Lp', 'Notary']);
   private readonly el = inject<ElementRef<HTMLElement>>(ElementRef);
 
   constructor() {

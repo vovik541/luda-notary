@@ -48,7 +48,7 @@ export class FaqChat {
   readonly note = input('');
   private readonly i18n = inject(I18n);
   protected readonly t = this.i18n.t;
-  protected readonly who = computed(() => this.name() ?? (this.i18n.locale() === 'en' ? 'Liudmyla' : 'Людмила'));
+  protected readonly who = computed(() => this.name() ?? (this.i18n.locale() === 'en' ? 'Mila' : 'Людмила'));
   // null until the visitor asks something: until then the first question is shown answered.
   protected readonly bubbles = signal<Bubble[] | null>(null);
   protected readonly shown = computed<Bubble[]>(() => this.bubbles() ?? this.first());
